@@ -1,0 +1,403 @@
+{
+ "produced_by": "scripts/curved_sky_model/run_curved_sky_model.py --stage model (tables: --stage tables)",
+ "written_utc": "2026-11-25T16:47:49Z",
+ "variant_config": "paper_outputs/pipeline_tris_in/run_pipeline.tris_in.yaml",
+ "selected_model": "curved power law",
+ "grid_mhz": [
+  35.0,
+  40.839,
+  47.653,
+  55.603,
+  64.879,
+  75.703,
+  88.333,
+  103.07,
+  120.266,
+  140.33,
+  163.742,
+  191.06,
+  222.935,
+  260.128,
+  303.526,
+  354.165,
+  413.252,
+  482.197,
+  562.643,
+  656.512,
+  766.04,
+  893.842,
+  1042.966,
+  1216.968,
+  1420.0
+ ],
+ "anchors_mhz": [
+  45.0,
+  85.0,
+  150.0,
+  408.0,
+  820.0
+ ],
+ "refit_component": "Synchrotron",
+ "check_mhz": [
+  45.0,
+  60.0,
+  70.0,
+  80.0,
+  85.0,
+  150.0,
+  408.0,
+  600.5,
+  817.8,
+  1420.0
+ ],
+ "check_linear_tod_vs_step7_gsm2016_60mhz_max_rel": 9.297110467263001e-11,
+ "support_pixels": 1272,
+ "anchor_rows": [
+  {
+   "anchor (MHz)": 45.0,
+   "weight before": 3.955,
+   "weight after": 3.7907830693030715,
+   "weight ratio": 0.9584786521625971,
+   "median ours (K)": 7535.819035867324,
+   "median GSM2016 \u2212 ours before (K)": 519.8214932210858,
+   "median GSM2016 \u2212 ours after (K)": 243.1865884923327,
+   "rms GSM2016 \u2212 ours before (K)": 946.9405354141401,
+   "rms GSM2016 \u2212 ours after (K)": 948.140715710294,
+   "median sigma ours (K)": 131.80654499830405
+  },
+  {
+   "anchor (MHz)": 85.0,
+   "weight before": 3.575,
+   "weight after": 4.202323492781989,
+   "weight ratio": 1.1754751028760808,
+   "median ours (K)": 1795.2485990754762,
+   "median GSM2016 \u2212 ours before (K)": -240.8164741305548,
+   "median GSM2016 \u2212 ours after (K)": 23.286914008729923,
+   "rms GSM2016 \u2212 ours before (K)": 344.04311460554226,
+   "rms GSM2016 \u2212 ours after (K)": 138.8300596453764,
+   "median sigma ours (K)": 140.10470444271616
+  },
+  {
+   "anchor (MHz)": 150.0,
+   "weight before": 3.555,
+   "weight after": 4.5748813430524455,
+   "weight ratio": 1.2868864537418974,
+   "median ours (K)": 463.4631396535128,
+   "median GSM2016 \u2212 ours before (K)": -112.80854348266595,
+   "median GSM2016 \u2212 ours after (K)": -8.372210101198704,
+   "rms GSM2016 \u2212 ours before (K)": 127.42496874661649,
+   "rms GSM2016 \u2212 ours after (K)": 30.391848123552023,
+   "median sigma ours (K)": 48.10309262197338
+  },
+  {
+   "anchor (MHz)": 408.0,
+   "weight before": 3.215,
+   "weight after": 3.6684034826230243,
+   "weight ratio": 1.1410275218112051,
+   "median ours (K)": 35.48685835263883,
+   "median GSM2016 \u2212 ours before (K)": -4.118064049988554,
+   "median GSM2016 \u2212 ours after (K)": 0.007123302385215524,
+   "rms GSM2016 \u2212 ours before (K)": 5.258839230804319,
+   "rms GSM2016 \u2212 ours after (K)": 1.823454223690598,
+   "median sigma ours (K)": 1.8829506288834352
+  },
+  {
+   "anchor (MHz)": 820.0,
+   "weight before": 2.2,
+   "weight after": 0.8903029717710041,
+   "weight ratio": 0.40468316898682005,
+   "median ours (K)": 5.1293489449824845,
+   "median GSM2016 \u2212 ours before (K)": 3.1107710624764033,
+   "median GSM2016 \u2212 ours after (K)": -0.010204463968047417,
+   "rms GSM2016 \u2212 ours before (K)": 3.0588064471149674,
+   "rms GSM2016 \u2212 ours after (K)": 1.0003390051061025,
+   "median sigma ours (K)": 0.2816037131827762
+  }
+ ],
+ "paper_summary": {
+  "selection": {
+   "model": "curved power law",
+   "score_minus_best": {
+    "power law": -33.95895679976093,
+    "curved power law": 0.0,
+    "moment expansion (order 2)": -124.02668844091386,
+    "moment expansion (order 3)": -249.08905691855762
+   },
+   "units_won": {
+    "power law": 48,
+    "curved power law": 72,
+    "moment expansion (order 2)": 0,
+    "moment expansion (order 3)": 0
+   },
+   "dlnz_cpl_minus_pl_quantiles_0_16_50_84_100": [
+    -2.1151539352776183,
+    -0.5774925388074588,
+    0.17525550350504204,
+    0.8966515856837429,
+    4.789105290611701
+   ],
+   "n_dlnz_above_plus1": 18,
+   "n_dlnz_below_minus1": 13
+  },
+  "params_quantiles_0_16_50_84_100": {
+   "A_K maxlike": [
+    20.066756706470077,
+    22.612016603548565,
+    35.48685835263883,
+    42.51674085362349,
+    71.7307148871995
+   ],
+   "beta median": [
+    -2.811668551737839,
+    -2.779818838427005,
+    -2.7217251570201917,
+    -2.6618693159750433,
+    -2.618684209438182
+   ],
+   "C median": [
+    -0.1795964255585194,
+    -0.15168293971731742,
+    -0.12727476815699446,
+    -0.10234785314871687,
+    -0.037192569125749
+   ],
+   "chi2_maxlike": [
+    0.0776055808878277,
+    1.223649437999239,
+    1.9404474936479716,
+    6.426411801461642,
+    9.927098968514574
+   ]
+  },
+  "dof": [
+   10
+  ],
+  "wiener_closure": [
+   {
+    "freq_mhz": 35.0,
+    "median_T_K": 12890.979205008798,
+    "median_sigma_K": 642.3979677184495,
+    "median_abs_closure_K": 1026.6410853630864,
+    "max_abs_closure_K": 3271.129620574786,
+    "closure_over_sigma": 1.5981387503595639,
+    "median_map_sigma_over_map_in_support": 0.10072441960295293
+   },
+   {
+    "freq_mhz": 40.839,
+    "median_T_K": 9275.195195425928,
+    "median_sigma_K": 234.83220517787302,
+    "median_abs_closure_K": 260.61598947814764,
+    "max_abs_closure_K": 1199.7932177760977,
+    "closure_over_sigma": 1.1097966281104619,
+    "median_map_sigma_over_map_in_support": 0.10100324738646323
+   },
+   {
+    "freq_mhz": 47.653,
+    "median_T_K": 6658.837326641134,
+    "median_sigma_K": 124.7032396234128,
+    "median_abs_closure_K": 85.0721212063188,
+    "max_abs_closure_K": 494.77113132826526,
+    "closure_over_sigma": 0.6821965609171445,
+    "median_map_sigma_over_map_in_support": 0.10068957386531202
+   },
+   {
+    "freq_mhz": 55.603,
+    "median_T_K": 4744.327415122967,
+    "median_sigma_K": 163.07732651367456,
+    "median_abs_closure_K": 76.70718849005152,
+    "max_abs_closure_K": 655.2279638335167,
+    "closure_over_sigma": 0.4703731053845758,
+    "median_map_sigma_over_map_in_support": 0.10005617772340641
+   },
+   {
+    "freq_mhz": 64.879,
+    "median_T_K": 3352.6197269812815,
+    "median_sigma_K": 175.0299092169608,
+    "median_abs_closure_K": 118.2545570116722,
+    "max_abs_closure_K": 718.8914641036663,
+    "closure_over_sigma": 0.675624854864594,
+    "median_map_sigma_over_map_in_support": 0.09929862752340188
+   },
+   {
+    "freq_mhz": 75.703,
+    "median_T_K": 2356.496951817765,
+    "median_sigma_K": 159.78636195157983,
+    "median_abs_closure_K": 201.6331557314537,
+    "max_abs_closure_K": 688.1508445888935,
+    "closure_over_sigma": 1.2618921494223314,
+    "median_map_sigma_over_map_in_support": 0.0989151592107006
+   },
+   {
+    "freq_mhz": 88.333,
+    "median_T_K": 1643.0083733309543,
+    "median_sigma_K": 132.37489897720897,
+    "median_abs_closure_K": 200.2630024599598,
+    "max_abs_closure_K": 574.7164892345336,
+    "closure_over_sigma": 1.51284725433059,
+    "median_map_sigma_over_map_in_support": 0.09899971863883282
+   },
+   {
+    "freq_mhz": 103.07,
+    "median_T_K": 1144.584126726967,
+    "median_sigma_K": 104.1253371656845,
+    "median_abs_closure_K": 184.0661814682897,
+    "max_abs_closure_K": 455.8259840626786,
+    "closure_over_sigma": 1.767736714988045,
+    "median_map_sigma_over_map_in_support": 0.09904387875211529
+   },
+   {
+    "freq_mhz": 120.266,
+    "median_T_K": 791.8971041062036,
+    "median_sigma_K": 78.19722726913605,
+    "median_abs_closure_K": 158.96839410717075,
+    "max_abs_closure_K": 347.3312976514503,
+    "closure_over_sigma": 2.0329159953464817,
+    "median_map_sigma_over_map_in_support": 0.09902838191590643
+   },
+   {
+    "freq_mhz": 140.33,
+    "median_T_K": 546.2353399766196,
+    "median_sigma_K": 55.95122086691397,
+    "median_abs_closure_K": 123.6140921789358,
+    "max_abs_closure_K": 253.29797198234667,
+    "closure_over_sigma": 2.209318943602058,
+    "median_map_sigma_over_map_in_support": 0.09905131073687408
+   },
+   {
+    "freq_mhz": 163.742,
+    "median_T_K": 373.6332280244036,
+    "median_sigma_K": 39.04108074841443,
+    "median_abs_closure_K": 85.26875063018795,
+    "max_abs_closure_K": 174.9710172110532,
+    "closure_over_sigma": 2.18407761761695,
+    "median_map_sigma_over_map_in_support": 0.09908344887467817
+   },
+   {
+    "freq_mhz": 191.06,
+    "median_T_K": 255.28819436483218,
+    "median_sigma_K": 26.310044162070916,
+    "median_abs_closure_K": 56.48727050061581,
+    "max_abs_closure_K": 118.4636204204404,
+    "closure_over_sigma": 2.1469850127446377,
+    "median_map_sigma_over_map_in_support": 0.0990795914759314
+   },
+   {
+    "freq_mhz": 222.935,
+    "median_T_K": 172.85037245903118,
+    "median_sigma_K": 17.057147511100915,
+    "median_abs_closure_K": 36.66538791289709,
+    "max_abs_closure_K": 78.20995535731822,
+    "closure_over_sigma": 2.149561518948874,
+    "median_map_sigma_over_map_in_support": 0.09903931310106795
+   },
+   {
+    "freq_mhz": 260.128,
+    "median_T_K": 116.70220846976996,
+    "median_sigma_K": 10.615185923865724,
+    "median_abs_closure_K": 22.983713509796992,
+    "max_abs_closure_K": 49.59861177049822,
+    "closure_over_sigma": 2.1651729583109396,
+    "median_map_sigma_over_map_in_support": 0.09896818951511915
+   },
+   {
+    "freq_mhz": 303.526,
+    "median_T_K": 78.21369134352236,
+    "median_sigma_K": 6.290174040447568,
+    "median_abs_closure_K": 13.385547898032833,
+    "max_abs_closure_K": 29.530489157956964,
+    "closure_over_sigma": 2.1280091475943332,
+    "median_map_sigma_over_map_in_support": 0.098912638225012
+   },
+   {
+    "freq_mhz": 354.165,
+    "median_T_K": 51.91555331121683,
+    "median_sigma_K": 3.50204667158435,
+    "median_abs_closure_K": 6.857476481147867,
+    "max_abs_closure_K": 15.959517715178904,
+    "closure_over_sigma": 1.9581339497241759,
+    "median_map_sigma_over_map_in_support": 0.09890357419950863
+   },
+   {
+    "freq_mhz": 413.252,
+    "median_T_K": 34.29577643694707,
+    "median_sigma_K": 1.7690090231109152,
+    "median_abs_closure_K": 2.6637075341950815,
+    "max_abs_closure_K": 7.393017115597438,
+    "closure_over_sigma": 1.5057625480681731,
+    "median_map_sigma_over_map_in_support": 0.0991237490841583
+   },
+   {
+    "freq_mhz": 482.197,
+    "median_T_K": 22.67239712774997,
+    "median_sigma_K": 0.7340547753357194,
+    "median_abs_closure_K": 0.3141448663100732,
+    "max_abs_closure_K": 2.9364827970911733,
+    "closure_over_sigma": 0.427958344343444,
+    "median_map_sigma_over_map_in_support": 0.10057793911296148
+   },
+   {
+    "freq_mhz": 562.643,
+    "median_T_K": 14.841976021421853,
+    "median_sigma_K": 0.16960501725392874,
+    "median_abs_closure_K": 0.12262419513665712,
+    "max_abs_closure_K": 0.9351079768163615,
+    "closure_over_sigma": 0.722998630123465,
+    "median_map_sigma_over_map_in_support": 0.10565721661596544
+   },
+   {
+    "freq_mhz": 656.512,
+    "median_T_K": 9.586992439793566,
+    "median_sigma_K": 0.1469542642713946,
+    "median_abs_closure_K": 0.23541763293808904,
+    "max_abs_closure_K": 0.7006149961226456,
+    "closure_over_sigma": 1.6019789157211566,
+    "median_map_sigma_over_map_in_support": 0.11170157453042964
+   },
+   {
+    "freq_mhz": 766.04,
+    "median_T_K": 6.231966348188459,
+    "median_sigma_K": 0.2626295814657811,
+    "median_abs_closure_K": 0.9514058279761102,
+    "max_abs_closure_K": 1.2017036145799125,
+    "closure_over_sigma": 3.6226148732604675,
+    "median_map_sigma_over_map_in_support": 0.11602679916292774
+   },
+   {
+    "freq_mhz": 893.842,
+    "median_T_K": 4.000174308201704,
+    "median_sigma_K": 0.2880014571610221,
+    "median_abs_closure_K": 1.3843391155149791,
+    "max_abs_closure_K": 1.6601145136251798,
+    "closure_over_sigma": 4.806708720022179,
+    "median_map_sigma_over_map_in_support": 0.12065093566128336
+   },
+   {
+    "freq_mhz": 1042.966,
+    "median_T_K": 2.551795910025216,
+    "median_sigma_K": 0.2690678190022994,
+    "median_abs_closure_K": 1.5224187789480352,
+    "max_abs_closure_K": 1.7991533923973315,
+    "closure_over_sigma": 5.658122865057396,
+    "median_map_sigma_over_map_in_support": 0.12748620136173777
+   },
+   {
+    "freq_mhz": 1216.968,
+    "median_T_K": 1.6213504352455899,
+    "median_sigma_K": 0.2269845456643228,
+    "median_abs_closure_K": 1.4079556885001836,
+    "max_abs_closure_K": 1.7046879348186768,
+    "closure_over_sigma": 6.202870263169131,
+    "median_map_sigma_over_map_in_support": 0.13721461666520118
+   },
+   {
+    "freq_mhz": 1420.0,
+    "median_T_K": 1.0209239968891732,
+    "median_sigma_K": 0.18580787016557365,
+    "median_abs_closure_K": 1.2244118405377757,
+    "max_abs_closure_K": 1.4905146831495906,
+    "closure_over_sigma": 6.589666193615484,
+    "median_map_sigma_over_map_in_support": 0.15089369104141762
+   }
+  ]
+ }
+}

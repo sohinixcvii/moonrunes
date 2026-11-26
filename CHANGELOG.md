@@ -5,6 +5,38 @@ where it is set, and which products it affects. Code history that no longer affe
 
 ## Decisions in force
 
+### A TRIS-anchored curved sky model, and GSM2016 refitted to it along the ring (2026-11-25)
+
+With TRIS included in the model comparison (`paper_outputs/pipeline_tris_in/`, generated configs, steps 3–5 re-run;
+`scripts/curved_sky_model/run_curved_sky_model.py --stage variant`) the curved power law is selected (summed ln Z
++34.0 over the power law, 72 of 120 samples; median per-sample ΔlnZ +0.18). Its step 5 fit is a second sky model
+along the ring (`paper_outputs/curved_sky_model/ring_model.csv`, 35–1420 MHz), with Wiener maps on nside 16 that
+are prior-dominated and kept only as a product. GSM2016's synchrotron weight is re-solved by weighted least squares
+(our model = c s Σ_k w_k t_k, our σ only) against that model at its 45, 85, 150, 408 and 820 MHz anchors
+(`src/moonrunes/curved_sky_model.py`, `--stage model`; `--stage tables` redoes the tables). Weight ×0.96, 1.18,
+1.29, 1.14, 0.40; along the ring the refit removes the median difference at 85–408 MHz and is closer in the RHINO
+band (60–80 MHz median refit − ours +78 to +29 K, GSM2016 −84 to −252 K), but not at 600.5 MHz (refit − TRIS
+−1.55 K, rms 2.25 K) and not physically at 820 MHz (a nearly uniform +3 K excess taken out by a scale). The main
+run (TRIS excluded, power law) is unchanged and remains the paper's baseline. Paper: §`sec:skymodel:curved`, Table
+`tab:gsm16-refit`, eqs. `wiener-curved`, `gsm16`, `gsm16-refit`. Numbers: `docs/PIPELINE.md` P11.
+
+### A GSM2016 model refitted at 408 MHz to the Irfan-corrected Haslam map (2026-11-25)
+
+New sky model "GSM2016, Irfan refit" (`src/moonrunes/gsm16_refit.py`, `pipeline.sky_models.gsm16_irfan_refit`),
+alongside the existing ones; no existing value changes (checked: every array, column and row of steps 2, 6 and 7
+that existed before is bit-identical). GSM2016's input surveys and fitting code are not distributed, so the model
+cannot be rebuilt from a corrected 408 MHz map; instead its synchrotron weight at the 408 MHz anchor is re-solved by
+least squares against the Haslam map minus 6.184 K on |b| > 20°, and the model elsewhere follows pygdsm's
+interpolation. Synchrotron alone because freeing HI, dust and free-free too swings their weights by hundreds of per
+cent for a 2.7 instead of 3.3 K rms fit. Products: step 2 `gsm16_irfan_refit.npz` (anchor columns of the refit and of
+a control fit to the uncorrected Haslam map) and the manifest's fit diagnostics; the model's TODs in steps 2, 6, 7.
+
+- Synchrotron weight at 408 MHz −29.6 % (control −8.4 %); fit residual 3.34 K rms at |b| > 20°.
+- Along the ring at 408 MHz: refit − GSM2016 median −10.31 K, of which −2.93 K is the control (refitting to Haslam
+  at all) and −7.39 K the correction; refit − our prediction −10.86 K (−37 %), last of the eight 408 MHz models.
+- At 600.5 MHz the median model − TRIS is −0.18 K (GSM2016 +2.04 K, GSM2016 + Irfan correction −2.99 K); at
+  817.8 MHz and at 60–80 MHz the refit equals GSM2016 (PCHIP is local to the 150–820 MHz anchors).
+
 ### The Irfan correction split into an offset part and a spectrum part (2026-11-18)
 
 Diagnostic model "<base>, Irfan spectrum only" = the base model's 408 MHz map (CMB-free RJ) × `irfan_scaling`, i.e.

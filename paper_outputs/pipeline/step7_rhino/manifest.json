@@ -1,7 +1,7 @@
 {
   "step": "rhino",
   "step_number": 7,
-  "written_utc": "2026-11-20T14:04:32+00:00",
+  "written_utc": "2026-11-25T13:19:43+00:00",
   "produced_by": "run_pipeline.py --step rhino",
   "config_path": "/Users/user/Documents/Codes/project3/moonrunes/configs/run_pipeline.yaml",
   "pipeline_config": {
@@ -36,6 +36,13 @@
       "irfan_nu0_mhz": 45.0,
       "irfan_beta_map": "external/irfan_puglisi_2025/final_beta_1deg.npy",
       "irfan_cs_map": "external/irfan_puglisi_2025/final_cs_1deg.npy",
+      "gsm16_irfan_refit": {
+        "free_components": [
+          "Synchrotron"
+        ],
+        "min_abs_b_deg": 20.0,
+        "fit_nside": 64
+      },
       "ginan_freq_mhz": 350.0,
       "lfsm_beta_from_mhz": 300.0
     },
@@ -57,7 +64,8 @@
         "LFSM",
         "GSM2008, Carter correction",
         "GSM2008, Irfan correction",
-        "GSM2016, GINAN correction"
+        "GSM2016, GINAN correction",
+        "GSM2016, Irfan refit"
       ]
     }
   },
@@ -166,6 +174,13 @@
         0.15821228246572402,
         0.14957015774072235,
         0.1431108141954305
+      ],
+      "GSM2016, Irfan refit": [
+        0.039573053691545526,
+        0.031051228695665317,
+        0.02102317540320677,
+        0.013802578499438112,
+        0.007137980853402745
       ],
       "GSM2008, Irfan spectrum only": [
         -0.060737202889393174,

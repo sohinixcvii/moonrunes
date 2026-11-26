@@ -297,6 +297,15 @@ pipeline:
     irfan_nu0_mhz: 45.0
     irfan_beta_map: external/irfan_puglisi_2025/final_beta_1deg.npy
     irfan_cs_map: external/irfan_puglisi_2025/final_cs_1deg.npy
+    # "GSM2016, Irfan refit" (src/moonrunes/gsm16_refit.py): GSM2016's 408 MHz anchor weights of these components
+    # re-solved by least squares against the Irfan-corrected Haslam map on |b| > min_abs_b_deg, every other anchor
+    # and the component maps kept; other frequencies follow pygdsm's PCHIP interpolation through the new anchor, so
+    # nothing changes at or below 150 MHz or at 820 MHz.  Synchrotron alone: freeing HI, dust and free-free makes
+    # their weights swing by hundreds of per cent.
+    gsm16_irfan_refit:
+      free_components: [Synchrotron]
+      min_abs_b_deg: 20.0
+      fit_nside: 64                         # pygdsm's low-resolution GSM2016 maps
     ginan_freq_mhz: 350.0                   # McKay et al. 2025, top of the valid range
     lfsm_beta_from_mhz: 300.0               # LFSM extended above 408 MHz with its own 300-408 MHz index
   rhino:
@@ -306,4 +315,4 @@ pipeline:
     latitude_deg: 53.235002                 # Jodrell Bank, horn at the zenith
     deconvolution_prior: GSM2016
     sky_models: ["GSM2008", "GSM2016", "LFSM", "GSM2008, Carter correction", "GSM2008, Irfan correction",
-                 "GSM2016, GINAN correction"]
+                 "GSM2016, GINAN correction", "GSM2016, Irfan refit"]

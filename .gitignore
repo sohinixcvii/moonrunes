@@ -252,6 +252,12 @@ external/
 *.h5
 *.hdf5
 
+# The tris_in variant's generated configs (absolute paths of this machine) and its links to the main run's steps 1-2;
+# scripts/curved_sky_model/run_curved_sky_model.py --stage variant writes them again.
+paper_outputs/pipeline_tris_in/*.yaml
+paper_outputs/pipeline_tris_in/step1_beam_matched_maps
+paper_outputs/pipeline_tris_in/step2_ring_tods
+
 # Too large for GitHub (>100 MB per file); download per docs/DATA_SOURCES.md.
 res/CHIPASS_1400MHz.fits
 

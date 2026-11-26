@@ -1,7 +1,7 @@
 {
   "step": "ring_tods",
   "step_number": 2,
-  "written_utc": "2026-11-20T14:03:24+00:00",
+  "written_utc": "2026-11-25T13:05:47+00:00",
   "produced_by": "run_pipeline.py --step ring_tods",
   "config_path": "/Users/user/Documents/Codes/project3/moonrunes/configs/run_pipeline.yaml",
   "pipeline_config": {
@@ -36,6 +36,13 @@
       "irfan_nu0_mhz": 45.0,
       "irfan_beta_map": "external/irfan_puglisi_2025/final_beta_1deg.npy",
       "irfan_cs_map": "external/irfan_puglisi_2025/final_cs_1deg.npy",
+      "gsm16_irfan_refit": {
+        "free_components": [
+          "Synchrotron"
+        ],
+        "min_abs_b_deg": 20.0,
+        "fit_nside": 64
+      },
       "ginan_freq_mhz": 350.0,
       "lfsm_beta_from_mhz": 300.0
     },
@@ -57,7 +64,8 @@
         "LFSM",
         "GSM2008, Carter correction",
         "GSM2008, Irfan correction",
-        "GSM2016, GINAN correction"
+        "GSM2016, GINAN correction",
+        "GSM2016, Irfan refit"
       ]
     }
   },
@@ -68,7 +76,8 @@
     "beam_matched_tods.csv",
     "beam_matched_tods_meta.csv",
     "sky_tods.npz",
-    "irfan_split_tris.csv"
+    "irfan_split_tris.csv",
+    "gsm16_irfan_refit.npz"
   ],
   "summary": {
     "ring_samples": 120,
@@ -181,7 +190,8 @@
       "GSM2008": 28.910596623252285,
       "GSM2016": 31.33275223029157,
       "GSM2016, GINAN correction": 32.79683607424917,
-      "LFSM": 27.624243690194067
+      "LFSM": 27.624243690194067,
+      "GSM2016, Irfan refit": 20.974100990805706
     },
     "irfan_split_tris": {
       "GSM2008 TRIS_600": {
@@ -215,6 +225,34 @@
         "range (max \u2212 min) total (K)": 1.498655485492769,
         "range (max \u2212 min) offset part (K)": 0.3637022652832034,
         "range (max \u2212 min) spectrum part (K)": 1.8184288659103722
+      }
+    },
+    "gsm16_irfan_refit": {
+      "refit (Irfan-corrected Haslam)": {
+        "free_components": [
+          "Synchrotron"
+        ],
+        "min_abs_b_deg": 20.0,
+        "offset_k": -6.1842987328039225,
+        "n_fit_pixels": 32512,
+        "residual_rms_k": 3.339429124380682,
+        "residual_mean_k": 0.4818599329891487,
+        "weight_change_frac": {
+          "Synchrotron": -0.2955894855932494
+        }
+      },
+      "control (uncorrected Haslam)": {
+        "free_components": [
+          "Synchrotron"
+        ],
+        "min_abs_b_deg": 20.0,
+        "offset_k": 0.0,
+        "n_fit_pixels": 32512,
+        "residual_rms_k": 2.7568234279701826,
+        "residual_mean_k": 0.12737270836972409,
+        "weight_change_frac": {
+          "Synchrotron": -0.08388832437998439
+        }
       }
     }
   }

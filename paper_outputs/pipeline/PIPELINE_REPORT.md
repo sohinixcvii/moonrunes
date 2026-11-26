@@ -1,6 +1,6 @@
 # Pipeline report
 
-Written 2026-11-20T14:04:32+00:00 by `python run_pipeline.py --step report` from each step's `manifest.json`.
+Written 2026-11-25T13:17:40+00:00 by `python run_pipeline.py --step report` from each step's `manifest.json`.
 
 ## Step 1 — Beam matching
 
@@ -80,7 +80,7 @@ Written 2026-11-16T19:31:14+00:00 (run_pipeline.py --step beam_match).
 
 ## Step 2 — Ring TODs
 
-Written 2026-11-20T14:03:24+00:00 (run_pipeline.py --step ring_tods).
+Written 2026-11-25T13:05:47+00:00 (run_pipeline.py --step ring_tods).
 
 ```json
 {
@@ -194,7 +194,8 @@ Written 2026-11-20T14:03:24+00:00 (run_pipeline.py --step ring_tods).
     "GSM2008": 28.910596623252285,
     "GSM2016": 31.33275223029157,
     "GSM2016, GINAN correction": 32.79683607424917,
-    "LFSM": 27.624243690194067
+    "LFSM": 27.624243690194067,
+    "GSM2016, Irfan refit": 20.974100990805706
   },
   "irfan_split_tris": {
     "GSM2008 TRIS_600": {
@@ -228,6 +229,34 @@ Written 2026-11-20T14:03:24+00:00 (run_pipeline.py --step ring_tods).
       "range (max \u2212 min) total (K)": 1.498655485492769,
       "range (max \u2212 min) offset part (K)": 0.3637022652832034,
       "range (max \u2212 min) spectrum part (K)": 1.8184288659103722
+    }
+  },
+  "gsm16_irfan_refit": {
+    "refit (Irfan-corrected Haslam)": {
+      "free_components": [
+        "Synchrotron"
+      ],
+      "min_abs_b_deg": 20.0,
+      "offset_k": -6.1842987328039225,
+      "n_fit_pixels": 32512,
+      "residual_rms_k": 3.339429124380682,
+      "residual_mean_k": 0.4818599329891487,
+      "weight_change_frac": {
+        "Synchrotron": -0.2955894855932494
+      }
+    },
+    "control (uncorrected Haslam)": {
+      "free_components": [
+        "Synchrotron"
+      ],
+      "min_abs_b_deg": 20.0,
+      "offset_k": 0.0,
+      "n_fit_pixels": 32512,
+      "residual_rms_k": 2.7568234279701826,
+      "residual_mean_k": 0.12737270836972409,
+      "weight_change_frac": {
+        "Synchrotron": -0.08388832437998439
+      }
     }
   }
 }
@@ -376,9 +405,9 @@ Written 2026-11-16T19:58:57+00:00 (run_pipeline.py --step fit).
 
 ## Step 6 — Haslam at 408 MHz
 
-Written 2026-11-16T19:58:58+00:00 (run_pipeline.py --step predict_408).
+Written 2026-11-25T13:05:50+00:00 (run_pipeline.py --step predict_408).
 
-**Top 3 sky models against our prediction at 408 MHz** (model − prediction along the ring, TRIS beam; ranked by χ² with the prediction's σ; all 7 in `residuals_408.csv`):
+**Top 3 sky models against our prediction at 408 MHz** (model − prediction along the ring, TRIS beam; ranked by χ² with the prediction's σ; all 8 in `residuals_408.csv`):
 
 | rank | sky model | χ²/N | median (K) | mean (K) | rms (K) | samples within 1σ | N |
 |---|---|---|---|---|---|---|---|
@@ -441,6 +470,12 @@ Written 2026-11-16T19:58:58+00:00 (run_pipeline.py --step predict_408).
       "rms_K": 9.558084030270308,
       "chi2_per_N": 3169.588096848587,
       "rank": 7
+    },
+    "GSM2016, Irfan refit": {
+      "median_K": -10.856669374896587,
+      "rms_K": 11.797174131912577,
+      "chi2_per_N": 4333.240312752248,
+      "rank": 8
     }
   },
   "scale_offset_haslam": {
@@ -465,23 +500,23 @@ Written 2026-11-16T19:58:58+00:00 (run_pipeline.py --step predict_408).
 
 ## Step 7 — RHINO prediction
 
-Written 2026-11-20T14:04:32+00:00 (run_pipeline.py --step rhino).
+Written 2026-11-25T13:17:38+00:00 (run_pipeline.py --step rhino).
 
-**Top 3 sky models against our prediction, TRIS beam (ring at Dec +42.4°)** (model − this work; ranked by χ²/N with this work's σ over every sample and frequency; 6 models in `rhino_tods_tris_beam.csv`):
+**Top 3 sky models against our prediction, TRIS beam (ring at Dec +42.4°)** (model − this work; ranked by χ²/N with this work's σ over every sample and frequency; 7 models in `rhino_tods_tris_beam.csv`):
 
 | rank | sky model | χ²/N | median 60 MHz (K) | median 65 MHz (K) | median 70 MHz (K) | median 75 MHz (K) | median 80 MHz (K) | rms, all (K) | N |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | GSM2016 | 43.5 | 194.66 | 121.44 | 72.6 | 42.2 | 24.97 | 302.13 | 600 |
-| 2 | GSM2008, Carter correction | 43.92 | 77.18 | 79.86 | 73.25 | 65.92 | 58.67 | 289.73 | 600 |
-| 3 | GSM2008 | 52.56 | -129.78 | -96.92 | -74.76 | -59.41 | -43.98 | 301.16 | 600 |
+| 2 | GSM2016, Irfan refit | 43.5 | 194.66 | 121.44 | 72.6 | 42.2 | 24.97 | 302.13 | 600 |
+| 3 | GSM2008, Carter correction | 43.92 | 77.18 | 79.86 | 73.25 | 65.92 | 58.67 | 289.73 | 600 |
 
-**Top 3 sky models against our prediction, RHINO beam (Jodrell Bank zenith)** (model − this work; ranked by χ²/N with this work's σ over every sample and frequency; 6 models in `rhino_tods_rhino_beam.csv`):
+**Top 3 sky models against our prediction, RHINO beam (Jodrell Bank zenith)** (model − this work; ranked by χ²/N with this work's σ over every sample and frequency; 7 models in `rhino_tods_rhino_beam.csv`):
 
 | rank | sky model | χ²/N | median 60 MHz (K) | median 65 MHz (K) | median 70 MHz (K) | median 75 MHz (K) | median 80 MHz (K) | rms, all (K) | N |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | GSM2016 | 154.96 | 114.28 | 72.42 | 40.65 | 21.95 | 9.306 | 149.55 | 600 |
-| 2 | GSM2008, Carter correction | 170.43 | 23.41 | 55.56 | 68.31 | 76.69 | 78.95 | 179.24 | 600 |
-| 3 | GSM2008 | 312.34 | -185.64 | -118.10 | -76.55 | -47.04 | -28.18 | 184.34 | 600 |
+| 2 | GSM2016, Irfan refit | 154.96 | 114.28 | 72.42 | 40.65 | 21.95 | 9.306 | 149.55 | 600 |
+| 3 | GSM2008, Carter correction | 170.43 | 23.41 | 55.56 | 68.31 | 76.69 | 78.95 | 179.24 | 600 |
 
 ```json
 {
@@ -582,6 +617,13 @@ Written 2026-11-20T14:04:32+00:00 (run_pipeline.py --step rhino).
       0.15821228246572402,
       0.14957015774072235,
       0.1431108141954305
+    ],
+    "GSM2016, Irfan refit": [
+      0.039573053691545526,
+      0.031051228695665317,
+      0.02102317540320677,
+      0.013802578499438112,
+      0.007137980853402745
     ],
     "GSM2008, Irfan spectrum only": [
       -0.060737202889393174,

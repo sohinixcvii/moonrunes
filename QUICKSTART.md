@@ -23,6 +23,11 @@ LaTeX labels, which do not move when the text is edited.
    (the path is set in cell 1, `OUT`; change it on another machine). Back up the old figures first. The last line of
    cell 25 writes `rhino_tods_tris_beam`, which the paper does not use; skip it unless that file is wanted.
 4. `notebooks/diagnostics.ipynb` is independent: checks of the input files, the coordinate frames and the TRIS maps.
+5. **The curved sky model and GSM2016 refitted to it** (after step 2 and step 7 of the main run):
+   `python scripts/curved_sky_model/run_curved_sky_model.py --stage variant` (steps 3–5 with TRIS in the comparison,
+   into `paper_outputs/pipeline_tris_in/`, about 25 minutes), then `--stage model` (`paper_outputs/curved_sky_model/`,
+   about 2.5 h); `--stage tables` redoes only the refit and the tables from the saved component TODs.
+   `docs/PIPELINE.md` §P11.
 
 `scripts/model_comparison/run_comparison.py` is a standalone version of the model comparison (the same configs, plus
 the map route); the pipeline does not use it. Its last output is in `paper_outputs/model_comparison/results/`.
@@ -78,6 +83,8 @@ The tables are typed into `main.tex` by hand.
 | Fisher shares, σ(ln A) leave-out, g at the median index | Part L, cells 9, 11, 13 → `paper_outputs/fisher_share/` | Fisher (ln A, β) of T = A (ν/408)^β at step 5's fit, 103 samples |
 | Beam tests | Parts K3 (`scripts/beam_averaging_blobs/`), K4 (`scripts/fwhm_scaling_test.py`), K5 (`scripts/beam_tests_lwa35_stockert1420/`), shown from saved results | — |
 | TRIS zero levels +1.74 / +0.52 K; 23 / 7 of 1272 pixels narrowed > 5 %; posterior/prior width 0.998 / 0.999 | step 0 → `outputs/stage1/stage1_manifest.json` (`frequencies.<f>.zero_level_k`, `pixels_shrunk_gt_5pct`, `sigma_shrinkage_median`); `10_paper_plots` cell 7 prints them | nside 16, GSM2008 prior; the zero level is fitted, not added to the maps |
+| Section 6 subsection on the curved sky model and GSM2016 refitted to it (`sec:skymodel:curved`, `tab:gsm16-refit`) | `scripts/curved_sky_model/run_curved_sky_model.py` → `paper_outputs/curved_sky_model/` (`gsm16_anchor_refit.csv`, `gsm16_refit_vs_ours.csv`, `models_vs_tris.csv`, `ring_params.csv`, `manifest.json` → `paper_summary`); the selection numbers from `paper_outputs/pipeline_tris_in/step3_model_comparison/`, `step4_model_selection/` | **TRIS included** in the comparison (the variant); curved power law; GSM2016 synchrotron weight refitted at 45, 85, 150, 408, 820 MHz |
+| GSM2016 Irfan refit (no paper item yet) | step 2 manifest (`gsm16_irfan_refit`), `beam_matched_tods.npz`, step 6, step 7 | synchrotron weight at 408 MHz refitted to Haslam − 6.184 K on \|b\| > 20° |
 | TRIS stripe Dec +7.8° to +77.2° | `10_paper_plots` cell 1 (`DEC_LO`, `DEC_HI`) | the 1272 pixels where the beam response exceeds 0.01 of its peak |
 
 ## 5. Data that may not be shared
@@ -164,11 +171,9 @@ code cell records the start time and its last cell prints the run time.
 
 **Housekeeping**
 
-14. **Regenerate the tracked step 2 and step 7 tables** before quoting them: `python run_pipeline.py --step ring_tods
-    --no-report` (~20 min), then `--step rhino --no-report`, then `--step report`. The committed
-    `rhino_tods_*.csv`, `rhino_summary.csv`, `rhino_checks.csv`, `ring_tods.csv`, `beam_matched_tods*.csv` and step 2's
-    `manifest.json` predate the code (the Irfan method, the split columns and step 7's checks); `PIPELINE_REPORT.md`
-    predates its tables. Then rerun `10_paper_plots`.
+14. **Rerun Part E.** Its committed `plot6a_models_fitted_to_tris.csv` predates the Irfan carry with Irfan &
+    Puglisi's spectrum: its GSM2016 + Irfan row at 600.5 MHz has a = 1.037, whereas the current step 2 TODs give
+    1.210, the value in `tab:step1`. Part E's model lists do not include "GSM2016, Irfan refit" yet.
 15. `paper_outputs/model_comparison/results/` is the standalone script's output from 2026-10-29 (4 data sets); rerun
     `run_comparison.py` or ignore it.
 16. `T_CMB` is defined twice (§6).
@@ -193,6 +198,8 @@ does not use; `outputs/` = step 0 / stage products; the paper repository's `figu
 | `paper_outputs/pipeline/step6_predict_408/` | the 408 MHz prediction against Haslam and the 408 MHz models | step 6 |
 | `paper_outputs/pipeline/step7_rhino/` | the RHINO prediction through both beams, its checks and the Irfan split | step 7 |
 | `paper_outputs/pipeline/PIPELINE_REPORT.md` | the last run's results, step by step | `--step report` |
+| `paper_outputs/pipeline_tris_in/` | steps 3–5 with TRIS included in the comparison (generated configs; steps 1–2 linked) | `run_curved_sky_model.py --stage variant` |
+| `paper_outputs/curved_sky_model/` | the curved sky model along the ring and as Wiener maps; GSM2016 refitted to it | `run_curved_sky_model.py --stage model` |
 | `paper_outputs/model_comparison/diagnostic_plots/` | diagnostics of the step 3 comparison | Part C |
 | `paper_outputs/model_choice/` | the model-choice decision sheet | Part D |
 | `paper_outputs/phil_plots/` | T–T β; sky models against TRIS (`plot6a_models_fitted_to_tris.csv` = `tab:step1`) | Part E |

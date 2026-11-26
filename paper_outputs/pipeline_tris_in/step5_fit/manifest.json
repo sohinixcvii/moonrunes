@@ -1,0 +1,116 @@
+{
+  "step": "fit",
+  "step_number": 5,
+  "written_utc": "2026-11-25T13:48:36+00:00",
+  "produced_by": "run_pipeline.py --step fit",
+  "config_path": "/Users/user/Documents/Codes/project3/moonrunes/paper_outputs/pipeline_tris_in/run_pipeline.tris_in.yaml",
+  "pipeline_config": {
+    "output_dir": "/Users/user/Documents/Codes/project3/moonrunes/paper_outputs/pipeline_tris_in",
+    "model_comparison_config": "/Users/user/Documents/Codes/project3/moonrunes/paper_outputs/pipeline_tris_in/model_comp_config.tris_in.yaml",
+    "target_file": "HASLAM_DESTRIPED_ONLY.fits",
+    "beam_match_kernel": "tris_cuts",
+    "compare": {
+      "seed": 20260903
+    },
+    "select": {
+      "tie_lnz": 1.0
+    },
+    "fit": {
+      "seed": 12345
+    },
+    "predict_408": {
+      "cygnus_ra_deg": 299.9,
+      "cygnus_half_width_deg": 25.0
+    },
+    "sky_models": {
+      "native_fwhm_deg": {
+        "GSM2008": 1.0,
+        "GSM2016": 0.8,
+        "LFSM": 5.1
+      },
+      "carter": {
+        "scale": 1.029,
+        "offset_k": 0.91
+      },
+      "irfan_monopole_k": 8.9,
+      "irfan_nu0_mhz": 45.0,
+      "irfan_beta_map": "external/irfan_puglisi_2025/final_beta_1deg.npy",
+      "irfan_cs_map": "external/irfan_puglisi_2025/final_cs_1deg.npy",
+      "gsm16_irfan_refit": {
+        "free_components": [
+          "Synchrotron"
+        ],
+        "min_abs_b_deg": 20.0,
+        "fit_nside": 64
+      },
+      "ginan_freq_mhz": 350.0,
+      "lfsm_beta_from_mhz": 300.0
+    },
+    "rhino": {
+      "freqs_mhz": [
+        60.0,
+        65.0,
+        70.0,
+        75.0,
+        80.0
+      ],
+      "beam_file": "../rhino-beams/npz_beams/DryHornGround.npz",
+      "horizon_file": "../rhino-beams/horizon_masks/JodrellBank.fits",
+      "latitude_deg": 53.235002,
+      "deconvolution_prior": "GSM2016",
+      "sky_models": [
+        "GSM2008",
+        "GSM2016",
+        "LFSM",
+        "GSM2008, Carter correction",
+        "GSM2008, Irfan correction",
+        "GSM2016, GINAN correction",
+        "GSM2016, Irfan refit"
+      ]
+    }
+  },
+  "products": [
+    "fits/unit###__curved_power_law.npz",
+    "ring_ra.npy",
+    "fit_summary.csv"
+  ],
+  "summary": {
+    "model": "curved power law",
+    "parameters": [
+      "A_K",
+      "beta",
+      "C"
+    ],
+    "units_fitted": 120,
+    "reused_from_cache": 0,
+    "points_per_unit": [
+      13
+    ],
+    "data_sets": [
+      "LWA1_38.fits",
+      "LWA1_40.fits",
+      "LWA1_45.fits",
+      "LWA1_50.fits",
+      "LWA1_60.fits",
+      "LWA1_70.fits",
+      "LWA1_74.fits",
+      "LWA_35MHz.fits",
+      "LWA_80MHz.fits",
+      "MAIPU_45mhZ.fits",
+      "STOCKERT_VILLA_1400MHZ.fits",
+      "TRIS_600",
+      "TRIS_820"
+    ],
+    "median_parameters_maxlike": {
+      "A_K": 35.48685835263883,
+      "beta": -2.722642196108188,
+      "C": -0.1257475925946293
+    },
+    "median_parameter_std": {
+      "A_K": 1.8829506288834348,
+      "beta": 0.11227825994181517,
+      "C": 0.062014024399242036
+    },
+    "median_chi2_per_dof": 0.19404474936479715
+  }
+}

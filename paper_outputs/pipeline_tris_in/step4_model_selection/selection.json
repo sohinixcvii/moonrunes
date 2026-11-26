@@ -1,0 +1,31 @@
+{
+  "model": "curved power law",
+  "parameters": [
+    "A_K",
+    "beta",
+    "C"
+  ],
+  "statistic": "evidence (sum of ln Z over 120 ring samples)",
+  "rule": "highest score; any model within tie_lnz = 1 of it with fewer parameters wins",
+  "scores": {
+    "power law": -10829.249737389022,
+    "curved power law": -10795.290780589261,
+    "moment expansion (order 2)": -10919.317469030175,
+    "moment expansion (order 3)": -11044.379837507819
+  },
+  "score_minus_best": {
+    "power law": -33.95895679976093,
+    "curved power law": 0.0,
+    "moment expansion (order 2)": -124.02668844091386,
+    "moment expansion (order 3)": -249.08905691855762
+  },
+  "units_won": {
+    "power law": 48,
+    "curved power law": 72,
+    "moment expansion (order 2)": 0,
+    "moment expansion (order 3)": 0
+  },
+  "candidates_within_tie": [
+    "curved power law"
+  ]
+}

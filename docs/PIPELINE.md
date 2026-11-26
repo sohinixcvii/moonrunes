@@ -128,7 +128,7 @@ Two files, both in `configs/`, with **no setting in both**:
 | `pipeline.select.tie_lnz` | 1.0 | step 4 |
 | `pipeline.fit.seed`, `compare.seed` | 12345, 20260903 | steps 5, 3 (seed + ring sample index) |
 | `pipeline.predict_408.cygnus_*` | 299.9°, ±25° | step 6 (the scale-offset fit is also made without Cygnus A) |
-| `pipeline.sky_models` | native beams, Carter, Irfan (8.9 K; `irfan_nu0_mhz` 45, `irfan_beta_map`, `irfan_cs_map`: Irfan & Puglisi's β_s and c_s maps), GINAN, LFSM extension | steps 2, 7 |
+| `pipeline.sky_models` | native beams, Carter, Irfan (8.9 K; `irfan_nu0_mhz` 45, `irfan_beta_map`, `irfan_cs_map`: Irfan & Puglisi's β_s and c_s maps), GINAN, LFSM extension, the GSM2016 Irfan refit (`gsm16_irfan_refit`: synchrotron free, \|b\| > 20°, nside 64) | steps 2, 7 |
 | `pipeline.rhino` | 60–80 MHz, beam and horizon files, latitude, prior GSM2016, model list | step 7 |
 | rest of `configs/model_comp_config.yaml` | power law, curved power law, moment expansion (orders 2, 3; β fixed at −2.7); priors; 400 live points, dlogz 0.5; `error_bars.csv`; `min_points: 4` | steps 2, 3, 5 |
 
@@ -166,11 +166,24 @@ Code: `src/moonrunes/pipeline.py` (`step_<name>`). Products: `paper_outputs/pipe
   spectrum), and the models carried to the TRIS frequencies (Carter with the base model's per-pixel spectrum; Irfan with
   Irfan & Puglisi's own β_s and c_s maps, ν₀ = 45 MHz, their eqs. 1, 2, 6 and 11, `pipeline.irfan_scaling`; LFSM with
   its own 300–408 MHz index). Step 7 carries GSM2008 + Irfan to 60–80 MHz the same way.
+  **"GSM2016, Irfan refit"** (`gsm16_refit`, `pipeline.sky_models.gsm16_irfan_refit`): GSM2016 is distributed as
+  six fixed component maps with weights tabulated at 29 anchor frequencies, without its input surveys, so it cannot
+  be rebuilt from a corrected 408 MHz map. Instead, the synchrotron weight at the 408 MHz anchor is re-solved by least
+  squares against the Irfan-corrected Haslam map (CMB-removed, −6.184 K) on |b| > 20° (nside 64); every other weight,
+  anchor and map is kept, and the model at any frequency is pygdsm's PCHIP interpolation through the new anchor. The
+  change is therefore confined to the 150–820 MHz anchors: it is exactly zero at and below 150 MHz (so in the RHINO
+  band) and at 820 MHz, and follows the interpolation, not a physical spectrum, in between. Freeing HI, dust and
+  free-free as well fits only slightly better at high latitude (2.7 against 3.3 K rms) and swings their weights by
+  hundreds of per cent. A control fit
+  to the uncorrected Haslam map (no offset) is made alongside: GSM2016 is not tied to Haslam at 408 MHz, so part of
+  the refit's change is the refit itself; the correction's own effect is refit − control.
 * **Writes:** `ring_tods.npz` / `.csv` (the SED table: keys, ν, T, σ per sample, Haslam T and σ, TOD key);
   `beam_matched_tods.npz` / `.csv` / `_meta.csv` (`survey::<file>`, `model408::<name>`, `modeltris::<name>::<TRIS
   band>`; also `modeltris::<GSM2008 | GSM2016>, Irfan spectrum only::<band>`, the base model's 408 MHz
   map carried with Irfan & Puglisi's spectrum and no offset); `sky_tods.npz` (the 408 MHz models with their coverage, in
-  the order Haslam, Carter, Irfan, GSM2008, GSM2016, GINAN, LFSM); `irfan_split_tris.csv` (per base
+  the order Haslam, Carter, Irfan, GSM2008, GSM2016, GINAN, LFSM, GSM2016 Irfan refit); `gsm16_irfan_refit.npz`
+  (the refit's and the control's 408 MHz anchor columns and the settings key, read by step 7; the fit diagnostics
+  are in the manifest); `irfan_split_tris.csv` (per base
   model and TRIS band: the Irfan correction along the ring split into total = Irfan-corrected − base, offset part =
   Irfan-corrected − spectrum only, spectrum part = spectrum only − base, `pipeline.irfan_split`: median, min, max and
   range in K, median in per cent of the base model, each part's share of the ring sum; checked that the parts add up
@@ -225,7 +238,8 @@ Code: `src/moonrunes/pipeline.py` (`step_<name>`). Products: `paper_outputs/pipe
   `deconvolution_prior`, with stage 1's prior width 10% ⊕ 0.3 K, floored at 1 mK), then observed with the RHINO `DryHornGround` beam
   at the Jodrell Bank zenith above its horizon, LST = ring RA. The sky models go through both beams the same way;
   GSM2008 + Irfan is carried from 408 MHz with Irfan & Puglisi's β_s and c_s (`irfan_scaling`), GSM2008 + Carter with
-  GSM2008's own spectrum, GINAN is built at each frequency.
+  GSM2008's own spectrum, GINAN is built at each frequency, and the GSM2016 Irfan refit is evaluated from step 2's
+  anchor column (identical to GSM2016 at 60–80 MHz, by construction; kept as a check).
   Uncertainty through the RHINO beam: √diag(R Σ Rᵀ) with Σ the Wiener posterior covariance.
 * **Writes:** `rhino_tods_tris_beam.csv`, `rhino_tods_rhino_beam.csv` (per LST: this work ± σ and every model, K;
   the models include the diagnostic "GSM2008, Irfan spectrum only", which the report's ranking leaves out),
@@ -314,6 +328,81 @@ rings and the ring RA.
 
 Each step's `manifest.json` records its settings and headline numbers; `paper_outputs/pipeline/PIPELINE_REPORT.md`
 collects them (`--step report`). `QUICKSTART.md` §3–4 says which product each paper item comes from.
+
+## P11. The TRIS-included variant, the curved sky model and GSM2016 refitted to it
+
+`scripts/curved_sky_model/run_curved_sky_model.py` (code: `src/moonrunes/curved_sky_model.py`). Two stages:
+
+```bash
+python scripts/curved_sky_model/run_curved_sky_model.py --stage variant   # steps 3–5 with TRIS in the comparison
+python scripts/curved_sky_model/run_curved_sky_model.py --stage model     # the sky model and the GSM2016 refit (~2.5 h)
+python scripts/curved_sky_model/run_curved_sky_model.py --stage tables    # only the refit and its tables (seconds)
+```
+
+`model` spends almost all its time observing the six nside 1024 GSM2016 component maps through the TRIS beam; it
+saves them (`gsm16_component_tods.npy`), and `tables` redoes the refit and the tables from that file.
+
+**The variant (`paper_outputs/pipeline_tris_in/`).** Steps 3–5 run again with `comparison.exclude_tris: false`, i.e.
+the model comparison on all 13 points (TRIS 600.5 and 817.8 MHz and the 11 surveys) instead of 11. The run config
+and model-comparison config there are generated from the main ones (only `pipeline.output_dir`,
+`pipeline.model_comparison_config` and `exclude_tris` differ) and are git-ignored; steps 1 and 2 are relative links
+to the main run's (they do not depend on the comparison). With TRIS included the curved power law (eq. `cpl` of the
+paper) is selected. The paper's main results keep the main run (TRIS excluded, power law).
+
+**1. The curved sky model (`paper_outputs/curved_sky_model/`).** At each ring sample i,
+
+    T_i(ν) = A_i exp(β_i x + C_i x²),   x = ln(ν / 408 MHz),
+
+the variant's step 5 fit. `ring_model.csv` gives T_i(ν) at UltraNest's maximum-likelihood point and σ_i(ν) = the
+standard deviation of T_i(ν) over the posterior samples (`pipeline.predict`, as step 7) on 25 log-spaced frequencies
+from 35 to 1420 MHz, the span of the fitted data; `ring_params.csv` the posterior medians and standard deviations
+of A, β, C. `wiener_maps.npz` deconvolves the ring at each frequency into an nside 16 equatorial map with step 7's
+Wiener filter (`pipeline.wiener_deconvolve`):
+
+    x̂ = μ + P Aᵀ (A P Aᵀ + N)⁻¹ (d − A μ),   Σ = P − P Aᵀ (A P Aᵀ + N)⁻¹ A P,
+
+A = the TRIS beam at the ring pointings (`pipeline.tris_ring_operator`), N = diag σ_i², μ = GSM2016 at ν,
+P = diag[max(√((0.1 μ)² + (0.3 K)²), 1 mK)]². It stores x̂, √diag Σ and `support` (the pixels where some ring sample's
+beam exceeds `tris.beam_response_threshold` of its peak). Outside `support` the map is the prior.
+
+**2. GSM2016 refitted along the ring.** GSM2016 is T(p, ν) = c(ν) s(ν) Σ_k w_k(ν) M_k(p), with six component maps M_k
+and (s, w_k) tabulated at anchor frequencies and PCHIP-interpolated in ln ν (pygdsm). Through the TRIS beam the model
+is linear in the weights: TOD_i(ν) = c s Σ_k w_k t_k,i, with t_k the ring TOD of M_k (`component_tods`, each map
+observed once with `pipeline.observe_tris`, GSM2016's native 0.8°). At each anchor ν_a ∈ {45, 85, 150, 408, 820} MHz
+the synchrotron weight is re-solved by weighted least squares against our ring TOD at ν_a:
+
+    ŵ_s(ν_a) = Σ_i t_s,i r_i / σ̃_i²  /  Σ_i t_s,i² / σ̃_i²,   r_i = T_i(ν_a)/(c s) − Σ_{k≠s} w_k(ν_a) t_k,i,   σ̃_i = σ_i(ν_a)/(c s).
+
+Every other weight and every component map is kept, and the refitted model at any frequency is pygdsm's
+interpolation through the new anchor columns (`AnchorRefitGSM16`; along the ring, `model_ring_tod`, exact by
+linearity, checked against step 7's GSM2016 TOD at 60 MHz in the manifest). Because PCHIP's slope at a node uses the
+neighbouring intervals, refitting the 45–820 MHz anchors changes the model between the 10 and 1420 MHz anchors.
+Products: `gsm16_component_tods.npy`, `gsm16_anchor_refit.csv` / `.npz` (the weight before and after at each anchor,
+and the new spectra table), `gsm16_refit_vs_ours.csv` (GSM2016 and the refit minus our model along the ring at
+45–1420 MHz), `models_vs_tris.csv` (our model, GSM2016 and the refit minus the TRIS ring TODs), `manifest.json`.
+Every residual is a plain difference in K.
+
+**Current numbers** (paper §`sec:skymodel:curved`, Table `tab:gsm16-refit`).
+
+- Selection with TRIS in: curved power law; summed ln Z ahead of the power law by 34.0 (ME2 124.0, ME3 249.1);
+  72 / 48 samples; median per-sample ΔlnZ +0.18 (16–84 %: −0.58 to +0.90), 18 samples > +1, 13 < −1.
+- Model: median A(408) 35.49 K (20.1–71.7); posterior-median β −2.72, C −0.127 (C < 0 at every sample); median
+  χ² 1.94 for 10 dof. Model − TRIS: −0.001 K (rms 0.002) at 600.5 MHz, +0.057 K (rms 0.083) at 817.8 MHz.
+- Wiener maps: prior-dominated (posterior σ 10–15 % of the map in `support`); median |A x̂ − d| within the model's
+  median σ only at 47.7–64.9 and 482–563 MHz, 1.1–6.6 × it elsewhere (1.22 K against 0.19 K at 1420 MHz).
+- Synchrotron weight at 45, 85, 150, 408, 820 MHz: 3.955 → 3.791, 3.575 → 4.202, 3.555 → 4.575, 3.215 → 3.668,
+  2.200 → 0.890. Median GSM2016 − ours before → after: +520 → +243, −241 → +23, −113 → −8.4, −4.12 → +0.01,
+  +3.11 → −0.01 K; rms 947 → 948, 344 → 139, 127 → 30.4, 5.26 → 1.82, 3.06 → 1.00 K.
+- 60 / 70 / 80 MHz, median refit − ours +78 / +46 / +29 K (GSM2016 −84 / −231 / −252 K).
+- 600.5 MHz, refit − TRIS median −1.55 K, rms 2.25 K (GSM2016 +2.04 K, rms 2.00 K): no anchor between 408 and
+  820 MHz, and the weight falls 3.67 → 0.89 across that interval. At 1420 MHz the refit equals GSM2016 (+2.79 K).
+- At 820 MHz GSM2016's excess is nearly uniform along the ring (+2.28 to +3.50 K), offset-like; removing it with the
+  synchrotron weight (×0.40) leaves −2.75 to +1.41 K of structure. That anchor's refit is not physical.
+
+**Limits.** The model is constrained only along one declination, through a ~20° beam, and its σ are underestimated
+(the ring samples are correlated and the survey errors are treated as independent; Section P8). The refit scales one
+component by one number per anchor from 120 correlated samples; it corrects GSM2016's synchrotron amplitude along the
+TRIS ring and assumes the same factor everywhere on the sky.
 
 ---
 

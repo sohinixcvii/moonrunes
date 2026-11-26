@@ -66,13 +66,16 @@ STEP_DIRS = {
 REPORT_NAME = "PIPELINE_REPORT.md"
 
 # The 408 MHz sky models, in the order every reader of sky_tods.npz expects
-# (tests_analysis Parts B, E-H: 0 Haslam, 1 Carter, 2 Irfan, 3 GSM2008, 4 GSM2016, 5 GINAN, 6 LFSM).
+# (tests_analysis Parts B, E-H: 0 Haslam, 1 Carter, 2 Irfan, 3 GSM2008, 4 GSM2016, 5 GINAN, 6 LFSM, 7 Irfan refit;
+# new models go at the end so the earlier indices keep their meaning).
+GSM16_IRFAN_REFIT = "GSM2016, Irfan refit"
 SKY_408 = ["Haslam (uncorrected)", "Haslam, Carter correction", "Haslam, Irfan correction",
-           "GSM2008", "GSM2016", "GSM2016, GINAN correction", "LFSM"]
-# The sky models carried to the TRIS frequencies (the paper's Figure 4).
+           "GSM2008", "GSM2016", "GSM2016, GINAN correction", "LFSM", GSM16_IRFAN_REFIT]
+# The sky models at the TRIS frequencies (the paper's Figure 4).
 SKY_TRIS = ["GSM2008", "GSM2016", "GSM2008, Carter correction", "GSM2008, Irfan correction",
             "GSM2016, Carter correction", "GSM2016, Irfan correction", "GSM2016, GINAN correction",
-            "LFSM, stretched"]
+            "LFSM, stretched", GSM16_IRFAN_REFIT]
+GSM16_REFIT_FILE = "gsm16_irfan_refit.npz"      # step 2: the refit's 408 MHz anchor column (read by step 7)
 
 
 # ---------------------------------------------------------------------------
@@ -329,7 +332,7 @@ def irfan_split_rows(out: Dict[str, np.ndarray], maps408: Dict[str, tuple], nu_t
     return rows
 
 
-def _sky_model_maps_408(inp, sky_cfg) -> Dict[str, tuple]:
+def _sky_model_maps_408(inp, sky_cfg, refit) -> Dict[str, tuple]:
     """name -> (CMB-removed RJ map, frame, native FWHM) at 408 MHz, in SKY_408 order."""
     from pygdsm import GlobalSkyModel, GlobalSkyModel16, LowFrequencySkyModel
     from pygdsm.mckay25 import generate_mckay25_correction, T_CMB
@@ -359,13 +362,15 @@ def _sky_model_maps_408(inp, sky_cfg) -> Dict[str, tuple]:
                                       float(native["GSM2016"])),
         "LFSM": (np.array(LowFrequencySkyModel(freq_unit="MHz", include_cmb=False).generate(408.0), float), "G",
                  float(native["LFSM"])),
+        GSM16_IRFAN_REFIT: (refit.generate(408.0), "G", float(native["GSM2016"])),
     }
 
 
-def _sky_model_maps_tris(inp, sky_cfg, maps408, nu_tris: Dict[str, float]) -> Dict[str, Dict[str, tuple]]:
+def _sky_model_maps_tris(inp, sky_cfg, maps408, nu_tris: Dict[str, float], refit) -> Dict[str, Dict[str, tuple]]:
     """key_t -> name -> (map, frame, native FWHM): GSM2008/16 at the TRIS frequencies; the Carter and GINAN
     corrections carried there from 408 MHz with the base model's per-pixel spectrum, the Irfan correction with
-    Irfan & Puglisi's own beta_s and c_s maps (``irfan_scaling``); LFSM extended with its own 300-408 MHz index."""
+    Irfan & Puglisi's own beta_s and c_s maps (``irfan_scaling``); LFSM extended with its own 300-408 MHz index;
+    the GSM2016 Irfan refit evaluated directly (``gsm16_refit``: its own interpolation through the refit anchor)."""
     import healpy as hp
     from pygdsm import GlobalSkyModel, GlobalSkyModel16, LowFrequencySkyModel
 
@@ -401,6 +406,7 @@ def _sky_model_maps_tris(inp, sky_cfg, maps408, nu_tris: Dict[str, float]) -> Di
                 scale = at_nu[base] / base408[base]
             skies["{}, {}".format(base, corr)] = (m408 * scale, "G", float(native[base]))
         skies["LFSM, stretched"] = (lfsm_408 * (nu / 408.0) ** lfsm_beta, "G", float(native["LFSM"]))
+        skies[GSM16_IRFAN_REFIT] = (refit.generate(nu), "G", float(native["GSM2016"]))
         for base in IRFAN_SPLIT_BASES:          # diagnostic: the Irfan model without its offset (irfan_split)
             scale = irfan_scaling(sky_cfg, hp.npix2nside(base408[base].size), nu)
             skies[IRFAN_SPECTRUM_ONLY.format(base)] = (base408[base] * scale, "G", float(native[base]))
@@ -475,8 +481,19 @@ def step_ring_tods(ctx: Context) -> dict:
         return inp.ring_tod(m)
 
     sky_cfg = config.section("pipeline")["sky_models"]
+    ctx.say("GSM2016 refit at 408 MHz to the Irfan-corrected Haslam map (and the control fit, no offset)...")
+    from . import gsm16_refit
+    e_haslam = np.asarray(sky_maps.rj_excess(np.asarray(tgt["sky"], float), tgt), dtype=float)
+    if tgt["frame"] != "G":
+        raise RuntimeError("the GSM2016 refit expects the Haslam map in Galactic coordinates, not {}".format(tgt["frame"]))
+    rf = gsm16_refit.refit_from_config(sky_cfg, e_haslam)
+    rf_control = gsm16_refit.refit_from_config(sky_cfg, e_haslam, control=True)
+    np.savez(d / GSM16_REFIT_FILE, anchor_new=rf["anchor_new"], anchor_old=rf["anchor_old"],
+             anchor_index=np.int64(rf["anchor_index"]), control_anchor_new=rf_control["anchor_new"],
+             key=np.array(json.dumps(gsm16_refit.refit_key(sky_cfg), sort_keys=True)))
+    refit = gsm16_refit.RefitGSM16(rf["anchor_new"], rf["anchor_index"])
     ctx.say("sky models at 408 MHz through the TRIS beam...")
-    maps408 = _sky_model_maps_408(inp, sky_cfg)
+    maps408 = _sky_model_maps_408(inp, sky_cfg, refit)
     raw408 = {}
     for name in SKY_408:
         sky, fr, native = maps408[name]
@@ -487,7 +504,7 @@ def step_ring_tods(ctx: Context) -> dict:
                raw408[name][1], "model408::" + name)
     nu_tris = {rc.tris_key(f): float(inp.rings[f].effective_frequency_mhz) for f in rc.TRIS_BANDS}
     ctx.say("sky models at the TRIS frequencies {} through the TRIS beam...".format(list(nu_tris.values())))
-    for key_t, skies in _sky_model_maps_tris(inp, sky_cfg, maps408, nu_tris).items():
+    for key_t, skies in _sky_model_maps_tris(inp, sky_cfg, maps408, nu_tris, refit).items():
         for name, (sky, fr, native) in skies.items():
             tod, w = observe(sky, fr, native)
             record("model " + key_t, name, nu_tris[key_t], native, np.where(np.asarray(w) >= floor, tod, np.nan),
@@ -518,10 +535,13 @@ def step_ring_tods(ctx: Context) -> dict:
             k: r[k] for k in ("median total (K)", "median offset part (K)", "median spectrum part (K)",
                               "range (max − min) total (K)", "range (max − min) offset part (K)",
                               "range (max − min) spectrum part (K)")} for r in split_rows},
+        "gsm16_irfan_refit": {
+            lab: {k: v for k, v in r.items() if k not in ("anchor_old", "anchor_new", "anchor_index")}
+            for lab, r in (("refit (Irfan-corrected Haslam)", rf), ("control (uncorrected Haslam)", rf_control))},
     }
     write_manifest(d, "ring_tods", config, summary,
                    ["ring_tods.npz", "ring_tods.csv", "beam_matched_tods.npz", "beam_matched_tods.csv",
-                    "beam_matched_tods_meta.csv", "sky_tods.npz", "irfan_split_tris.csv"])
+                    "beam_matched_tods_meta.csv", "sky_tods.npz", "irfan_split_tris.csv", GSM16_REFIT_FILE])
     return summary
 
 
@@ -909,6 +929,73 @@ def step_predict_408(ctx: Context) -> dict:
 # ---------------------------------------------------------------------------
 # step 7: RHINO
 # ---------------------------------------------------------------------------
+def tris_ring_operator(config: Config, ra: np.ndarray) -> dict:
+    """The TRIS ring's beam operator on the ``tris.nside`` equatorial grid: ``A`` (n_samples, npix), row i the
+    ``tris_cuts`` beam at ring pointing i (built on ``nside_work`` and summed into the coarse pixels, rows normalised),
+    ``support`` (pixels where some row exceeds ``tris.beam_response_threshold`` of its peak), the pointing vectors and
+    the beam spec.  Used by step 7 and ``curved_sky_model``."""
+    import healpy as hp
+
+    from . import elliptical_beam
+    from .stage1_tris_maps import import_limtod_tris
+
+    ra = np.asarray(ra, dtype=float)
+    nside = int(config.require("tris.nside"))
+    geom = import_limtod_tris(config).tris_zenith_geometry(ra)
+    ring_vec = hp.ang2vec(np.radians(90.0 - float(geom.latitude_deg)) * np.ones_like(ra),
+                          np.radians(np.asarray(geom.lst_deg, dtype=float)))
+    spec = elliptical_beam.beam_spec_from_config(config, kernel="tris_cuts")
+    kernel = elliptical_beam.kernel_for(spec, 0.0)
+    nw = spec.nside_work
+    pts = np.array(hp.pix2vec(nw, np.arange(hp.nside2npix(nw)))).T
+    th, psi = elliptical_beam.local_offsets(ring_vec, pts)
+    a_fine = elliptical_beam.kernel_response(kernel, spec, th, psi).T
+    a_fine = a_fine / a_fine.sum(axis=1, keepdims=True)
+    parent = hp.ang2pix(nside, *hp.pix2ang(nw, np.arange(hp.nside2npix(nw))))
+    A = np.zeros((ra.size, hp.nside2npix(nside)))
+    np.add.at(A.T, parent, a_fine.T)
+    support = (A / A.max(axis=1, keepdims=True) > float(config.require("tris.beam_response_threshold"))).any(axis=0)
+    return {"A": A, "support": support, "nside": nside, "ring_vec": ring_vec, "spec": spec}
+
+
+def observe_tris(sky_g: np.ndarray, native_fwhm_deg: float, ring: dict):
+    """A Galactic RING map observed along the ring through the TRIS beam (``tris_cuts`` with the map's own beam taken
+    out), as step 7 observes the sky models: (TOD, the map rotated to equatorial)."""
+    from . import elliptical_beam, frames
+
+    eq = frames.rotate_full_sky(np.asarray(sky_g, dtype=float), ("G", "C"))
+    r = elliptical_beam.smooth_at_positions(eq, np.ones(eq.size, bool), float(native_fwhm_deg), ring["spec"],
+                                            ring["ring_vec"])
+    return np.asarray(r["values"], dtype=float), eq
+
+
+def prior_map_on_ring_grid(sky_g: np.ndarray, ring: dict) -> np.ndarray:
+    """A Galactic RING map as a Wiener prior mean: rotated to equatorial and brought to the ring operator's grid."""
+    import healpy as hp
+
+    from . import frames
+
+    return hp.ud_grade(frames.rotate_full_sky(np.asarray(sky_g, dtype=float), ("G", "C")), int(ring["nside"]))
+
+
+def wiener_deconvolve(config: Config, A: np.ndarray, d: np.ndarray, s: np.ndarray, mu: np.ndarray,
+                      return_parts: bool = False, return_variance: bool = False):
+    """Wiener filter of ring TODs d (sigma s) into a map: x = mu + P Aᵀ (A P Aᵀ + N)⁻¹ (d − A mu), N = diag(s²),
+    P = diag(prior sigma²) with prior sigma = max(hypot(relative_sigma · mu, absolute_sigma_k), floor_sigma_k)
+    (``tris.prior``, stage 1's widths).  ``return_parts``: (x, P Aᵀ, (A P Aᵀ + N)⁻¹, P) as step 7 uses them;
+    ``return_variance``: (x, diag Σ) with Σ = P − P Aᵀ (A P Aᵀ + N)⁻¹ A P."""
+    pr = {k: float(config.require("tris.prior." + k)) for k in ("relative_sigma", "absolute_sigma_k", "floor_sigma_k")}
+    P = np.maximum(np.hypot(pr["relative_sigma"] * mu, pr["absolute_sigma_k"]), pr["floor_sigma_k"]) ** 2
+    PAt = P[:, None] * A.T
+    Minv = np.linalg.inv(A @ PAt + np.diag(np.asarray(s, float) ** 2))
+    x = mu + PAt @ (Minv @ (np.asarray(d, float) - A @ mu))
+    if return_parts:
+        return x, PAt, Minv, P
+    if return_variance:
+        return x, P - np.einsum("pk,kl,pl->p", PAt, Minv, PAt)
+    return x
+
+
 def step_rhino(ctx: Context) -> dict:
     """Our model (step 5) at the RHINO frequencies: through the TRIS beam, Wiener-deconvolved, and through the RHINO
     beam at Jodrell Bank, with the sky models through both beams and the checks in rhino_checks.csv."""
@@ -935,23 +1022,8 @@ def step_rhino(ctx: Context) -> dict:
     if not (np.all(np.isfinite(T_TRIS)) and np.all(S_TRIS > 0)):
         raise RuntimeError("our model is missing at some ring samples: rerun step 5 (fit)")
 
-    NSIDE = int(config.require("tris.nside"))
-    NPIX = hp.nside2npix(NSIDE)
-    PRIOR = {k: float(config.require("tris.prior." + k)) for k in ("relative_sigma", "absolute_sigma_k", "floor_sigma_k")}
-    geom = import_limtod_tris(config).tris_zenith_geometry(RA)
-    ring_vec = hp.ang2vec(np.radians(90.0 - float(geom.latitude_deg)) * np.ones_like(RA),
-                          np.radians(np.asarray(geom.lst_deg, dtype=float)))
-    spec = elliptical_beam.beam_spec_from_config(config, kernel="tris_cuts")
-    kernel = elliptical_beam.kernel_for(spec, 0.0)
-    nw = spec.nside_work
-    pts = np.array(hp.pix2vec(nw, np.arange(hp.nside2npix(nw)))).T
-    th, psi = elliptical_beam.local_offsets(ring_vec, pts)
-    A64 = elliptical_beam.kernel_response(kernel, spec, th, psi).T
-    A64 = A64 / A64.sum(axis=1, keepdims=True)
-    parent = hp.ang2pix(NSIDE, *hp.pix2ang(nw, np.arange(hp.nside2npix(nw))))
-    A16 = np.zeros((n, NPIX))
-    np.add.at(A16.T, parent, A64.T)
-    del pts, th, psi
+    ring = tris_ring_operator(config, RA)
+    NSIDE, A16 = ring["nside"], ring["A"]
 
     sky_models = list(rh["sky_models"])
     # diagnostic model for the Irfan split (rhino_checks.csv): GSM2008's uncorrected 408 MHz map carried with
@@ -962,19 +1034,27 @@ def step_rhino(ctx: Context) -> dict:
     sky_models.append(IRFAN_SO)
     native = {q: float(sky_cfg["native_fwhm_deg"][q.split(",")[0]]) for q in sky_models}
     carter, irfan = sky_cfg["carter"], float(sky_cfg["irfan_monopole_k"])
-    # the cache key: every setting the sky-model TODs depend on (Irfan: irfan_key)
+    # the GSM2016 Irfan refit: step 2's anchor column, checked against the current settings
+    refit_anchor = None
+    if GSM16_IRFAN_REFIT in sky_models:
+        from . import gsm16_refit
+        zr = np.load(_require(step_dir(config, "ring_tods", False) / GSM16_REFIT_FILE, "ring_tods"))
+        if json.loads(str(zr["key"])) != gsm16_refit.refit_key(sky_cfg):
+            raise RuntimeError("step 2's GSM2016 refit was made with other settings: rerun step 2 (ring_tods)")
+        refit_anchor = (np.asarray(zr["anchor_new"], float), int(zr["anchor_index"]))
+    # the cache key: every setting the sky-model TODs depend on (Irfan: irfan_key; the refit: its anchor column)
     sky_key = json.dumps({"freqs": freqs, "models": sky_models, "native": native,
                           "carter": [float(carter["scale"]), float(carter["offset_k"])], "irfan": irfan,
                           "irfan_method": irfan_key(sky_cfg),
+                          "gsm16_irfan_refit": None if refit_anchor is None else
+                          [float(x) for x in refit_anchor[0]] + [refit_anchor[1]],
                           "tod": tod_method_key(config), "ra": hashlib.md5(RA.tobytes()).hexdigest(), "nside": NSIDE},
                          sort_keys=True)
     (d / "cache").mkdir(exist_ok=True)
     sky_cache = d / "cache" / "rhino_sky_models.npz"
 
     def tris_tod(sky_g, native_fwhm):
-        eq = frames.rotate_full_sky(np.asarray(sky_g, dtype=float), ("G", "C"))
-        r = elliptical_beam.smooth_at_positions(eq, np.ones(eq.size, bool), native_fwhm, spec, ring_vec)
-        return np.asarray(r["values"], dtype=float), eq
+        return observe_tris(sky_g, native_fwhm, ring)
 
     if sky_cache.exists() and str(np.load(sky_cache)["key"]) == sky_key:
         zc = np.load(sky_cache)
@@ -1002,6 +1082,8 @@ def step_rhino(ctx: Context) -> dict:
                                                        * irfan_scaling(sky_cfg, hp.npix2nside(g08_408.size), f)),
                IRFAN_SO: lambda f: g08_408 * irfan_scaling(sky_cfg, hp.npix2nside(g08_408.size), f),
                "GSM2016, GINAN correction": ginan}
+        if refit_anchor is not None:
+            gen[GSM16_IRFAN_REFIT] = gsm16_refit.RefitGSM16(*refit_anchor).generate
         SKY = {}
         for q in sky_models:
             tods, maps = [], []
@@ -1013,14 +1095,8 @@ def step_rhino(ctx: Context) -> dict:
         np.savez(sky_cache, key=sky_key, **{"tod_" + q: v[0] for q, v in SKY.items()},
                  **{"map_" + q: v[1] for q, v in SKY.items()})
 
-    def prior_sigma(mu):
-        return np.maximum(np.hypot(PRIOR["relative_sigma"] * mu, PRIOR["absolute_sigma_k"]), PRIOR["floor_sigma_k"])
-
     def deconvolve(dd, s, mu):
-        P = prior_sigma(mu) ** 2
-        PAt = P[:, None] * A16.T
-        Minv = np.linalg.inv(A16 @ PAt + np.diag(s ** 2))
-        return mu + PAt @ (Minv @ (dd - A16 @ mu)), PAt, Minv, P
+        return wiener_deconvolve(config, A16, dd, s, mu, return_parts=True)
 
     beam_file, horizon_file = config.resolve_path("pipeline.rhino.beam_file"), config.resolve_path("pipeline.rhino.horizon_file")
     rb = np.load(_require(beam_file, "rhino (the RHINO beam is outside the repo)"))
@@ -1043,7 +1119,7 @@ def step_rhino(ctx: Context) -> dict:
                                                  horizontal_mask=horizon) for lst in RA])
 
     prior_model = str(rh["deconvolution_prior"])
-    support = (A16 / A16.max(axis=1, keepdims=True) > float(config.require("tris.beam_response_threshold"))).any(axis=0)
+    support = ring["support"]
     RH = {k: [] for k in ("ours", "ours_sigma", "closure", "support", "below_horizon",
                           "sigma_coherent_ring", "sigma_coherent_prior", "irfan_scaling_tris", "irfan_scaling_rhino")}
     # the Irfan split's offset check: Irfan & Puglisi's scaling S(ν)/S(408) on GSM2008's grid, through both beams

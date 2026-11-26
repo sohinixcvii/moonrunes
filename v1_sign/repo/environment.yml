@@ -1,0 +1,43 @@
+# Conda environment "limtod": a copy of the environment every script and notebook in this
+# repo is run with (exported 2026-10-29 from the working macOS environment).
+#
+#   conda env create -n limtod -f environment.yml
+#   conda activate limtod
+#   python -m ipykernel install --user --name limtod --display-name "Python 3 (limtod)"
+#
+# Versions are pinned to what that environment has, so results match. Python 3.14 (and ultranest,
+# which has no Linux wheel on PyPI) come from conda-forge; the rest of the scientific stack comes
+# from pip, as it does in the original environment.
+#
+# limTOD is deliberately NOT installed here. The code uses the limTOD source checkout next to
+# this repo (configs/run_pipeline.yaml paths.limtod: ../limTOD; github.com/zzhang0123/limTOD at
+# commit dbe720b), which has changes to limTOD/tris that the PyPI release does not have; the TRIS
+# archive is read from ../limTOD/downloads/TRIS. An installed limTOD would be imported first and shadow it
+# (moonrunes.stage1_tris_maps.import_limtod_tris), so do not `pip install limTOD` or
+# `pip install -e .` (pyproject.toml lists limTOD as a dependency, which pulls the PyPI one).
+# The notebooks and scripts put src/ on sys.path themselves, so this package needs no install.
+name: limtod
+channels:
+  - conda-forge
+dependencies:
+  - python=3.14
+  - pip
+  - ipykernel
+  - jupyterlab        # not in the macOS environment (notebooks were run from an editor); for the server
+  - nbclient          # run notebooks headless: jupyter execute <notebook>.ipynb
+  - ultranest=4.6.3   # pipeline steps 3 and 5, scripts/model_comparison, tests_analysis Parts B-D (PyPI has no Linux wheel; conda-forge does)
+  - joblib=1.6.0      # parallel fits: 10_paper_plots Figure 7, tests_analysis Parts B-D
+  - pip:
+      - numpy==2.5.2
+      - scipy==1.18.1
+      - healpy==1.20.0
+      - astropy==8.0.1
+      - matplotlib==3.11.1
+      - pandas==3.0.5
+      - pyyaml==6.0.3
+      - tqdm==4.70.0
+      - mpmath==1.4.1           # limTOD dependency
+      - pygdsm==1.7.1           # GSM2008 / GSM2016 / LFSM sky models (pipeline steps 0, 2, 7); downloads its data on first use
+      - h5py==3.16.0            # pygdsm's data files
+      - corner==2.3.0
+      - pytest==9.1.1

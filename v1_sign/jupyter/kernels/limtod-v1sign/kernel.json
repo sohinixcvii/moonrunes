@@ -1,0 +1,5 @@
+{"argv": ["/Users/user/miniconda3/envs/limtod/bin/python", "-m", "ipykernel_launcher", "-f", "{connection_file}"],
+ "display_name": "limtod (v1 sign, diagnostic)", "language": "python",
+ "env": {"PYTHONPATH": "/private/tmp/claude-502/-Users-user-Documents-Codes-project3-moonrunes/3248f05b-fe24-42c1-9c34-ccb06f632db3/scratchpad/v1_sign_run/patch",
+         "V1SIGN_PATCH": "1",
+         "V1SIGN_LOG": "/private/tmp/claude-502/-Users-user-Documents-Codes-project3-moonrunes/3248f05b-fe24-42c1-9c34-ccb06f632db3/scratchpad/v1_sign_run/logs/patch_events.log"}}
