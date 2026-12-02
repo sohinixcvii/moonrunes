@@ -39,7 +39,7 @@ comparison has 11 (TRIS excluded).
 | `fig7_modelcomp_fits_vs_tris` | maximum-likelihood power law, curved power law and moment expansion at 600.5 / 817.8 MHz against TRIS | `fig:modelcomp-tris` | 18 |
 | `fig8_skymodel_models_vs_prediction_408` | our 408 MHz prediction (±1σ) against the 408 MHz TODs of Haslam and the sky models; model − prediction | `fig:models-vs-prediction-408` | 28 |
 | `fig9_skymodel_tris_anchor_gz` | the g–z plane (Haslam = g P + z) with the 1σ ellipses for TRIS only, without TRIS and all data sets, and TRIS only against a fixed extrapolation β | `fig:tris-anchor` | 23 (fits in 22) |
-| `fig10_rhino_tods_rhino_beam` | our prediction at 60–80 MHz through the RHINO beam against the sky models | `fig:rhino-rhino-beam` | 26 (function in 25) |
+| `fig10_rhino_tods_rhino_beam` | our prediction at 60, 70 and 80 MHz through the RHINO beam against the sky models | `fig:rhino-rhino-beam` | 26 (function in 25) |
 | `rhino_tods_tris_beam` | the same through the TRIS beam (not in the paper) | — | 25, last line |
 
 ## Part A — beam-matched ring TODs → `test_outputs/beam_matched_vs_old/`
