@@ -3,7 +3,7 @@
 What someone taking this project over needs: how to reproduce the paper's results, which code makes which figure,
 table and number, the environment, the data that may not be shared, constants defined in more than one place, the
 state of the stored notebook outputs, and the open items. The method itself is in `docs/PIPELINE.md`; the datasets in
-`docs/DATA_SOURCES.md`; every plot in `docs/PLOT_INDEX.md`; the decisions in force in `CHANGELOG.md`.
+`docs/DATA_SOURCES.md`; every plot in `docs/PLOT_INDEX.md`; the decisions in force in `CHANGELOG.md`. Running on a Linux HPC (what to copy, paths, caches, run order): `docs/HPC_CHECKLIST.md`.
 
 The paper lives in a separate repository (`moonrunes_paper`, `main.tex`). Paper items are referred to by their
 LaTeX labels, which do not move when the text is edited.
@@ -186,9 +186,10 @@ code cell records the start time and its last cell prints the run time.
 19. **All-samples re-run awaiting confirmation** (`RERUN_LOG.md`): the new outputs in `paper_outputs/allsamples/` have not
     been swapped in, and the paper text quoting Parts H, I, L, Figure 9 and the beam-variant test (main.tex ~309, ~453,
     ~655–661) still has the 103-sample numbers.
-20. **Part H reads `inputs_audit/inputs_audit.md`, which was archived** (`../moonrunes_archive_2026-11-20/docs/inputs_audit/`);
-    the notebook stops at cell 12 until the path is fixed or the ẑ reference check is moved. The all-samples run
-    pointed its copy at the archived file.
+20. *Resolved 2026-12-11:* Part H read the map-making zero levels ẑ from `inputs_audit/inputs_audit.md`, which had been
+    archived, and stopped at cell 12. It now reads them from pipeline step 0's `outputs/stage1/stage1_manifest.json`
+    (cells 2 and 12; same printed values, +1.737 ± 0.043 / +0.516 ± 0.027 K). Step 0 must have run first.
+    The stored output of cell 12 still names the old file (stale).
 21. The end-to-end tests need the TRIS archive, the FITS files and `pygdsm`; without them they skip, so CI on a bare
     machine tests only the algebra.
 

@@ -34,7 +34,7 @@ Changes made only in the executed copies (the original notebooks are unchanged h
 - The output paths, as above.
 - Part H cell 2: `AUDIT_MD` points to `../moonrunes_archive_2026-11-20/docs/inputs_audit/inputs_audit.md`. The file had
   been archived, so Part H stopped at cell 12. Part H uses it only for a reference check: it asserts that the archived
-  ẑ = 1.737 ± 0.043 / 0.516 ± 0.027 K matches. **Open item:** the original notebook still points at the missing path.
+  ẑ = 1.737 ± 0.043 / 0.516 ± 0.027 K matches. *Fixed 2026-12-11:* the original notebook now reads ẑ from step 0's `outputs/stage1/stage1_manifest.json` instead (QUICKSTART item 20).
 - nb10 cell 23: saves under the `_ALLSAMPLES` name and prints the β scan.
 
 Part H took 15 h (54 021 s), dominated by the profile scans. The others took seconds.
