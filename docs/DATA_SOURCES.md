@@ -68,7 +68,7 @@ Neither the Maipu nor the Stockert header gives a frequency, unit or beam; those
 - **The corrections** (`pipeline.sky_models`): Carter (Carter et al. 2025: 1.029 T + 0.91 K at 408 MHz); Irfan
   (T_tot − 8.9 K at 408 MHz, Irfan & Puglisi 2025 eq. 6); GINAN (McKay et al. 2025, as cited in
   `configs/run_pipeline.yaml`; `pygdsm.mckay25.generate_mckay25_correction`, built at 350 MHz on GSM2016). How each is
-  carried to other frequencies: `docs/PIPELINE.md` and `CHANGELOG.md`.
+  carried to other frequencies, with the formulas and references: `docs/CORRECTIONS.md`.
 
 ## Irfan & Puglisi 2025 — synchrotron spectral index and curvature maps
 

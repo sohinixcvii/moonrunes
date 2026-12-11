@@ -127,7 +127,8 @@ Two files, both in `configs/`, with **no setting in both**:
 | `comparison.exclude_tris` (model config) | `true` | step 3 |
 | `pipeline.select.tie_lnz` | 1.0 | step 4 |
 | `pipeline.fit.seed`, `compare.seed` | 12345, 20260903 | steps 5, 3 (seed + ring sample index) |
-| `pipeline.predict_408.cygnus_*` | 299.9°, ±25° | step 6 (the scale-offset fit is also made without Cygnus A) |
+| `pipeline.predict_408.exclude_cygnus` | `false` | the paper uses all ring samples; notebook 10's Figure 9 cell reads it |
+| `pipeline.predict_408.cygnus_*` | 299.9°, ±25° | step 6 (the scale-offset fit is also made without Cygnus A, as a sensitivity check) |
 | `pipeline.sky_models` | native beams, Carter, Irfan (8.9 K; `irfan_nu0_mhz` 45, `irfan_beta_map`, `irfan_cs_map`: Irfan & Puglisi's β_s and c_s maps), GINAN, LFSM extension, the GSM2016 Irfan refit (`gsm16_irfan_refit`: synchrotron free, \|b\| > 20°, nside 64) | steps 2, 7 |
 | `pipeline.rhino` | 60–80 MHz, beam and horizon files, latitude, prior GSM2016, model list | step 7 |
 | rest of `configs/model_comp_config.yaml` | power law, curved power law, moment expansion (orders 2, 3; β fixed at −2.7); priors; 400 live points, dlogz 0.5; `error_bars.csv`; `min_points: 4` | steps 2, 3, 5 |

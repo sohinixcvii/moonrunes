@@ -164,6 +164,9 @@ comparison has 11 (TRIS excluded).
   literature positions, ARCADE 2's mask through the rotation.
 - **Part C — the TRIS maps (step 0):** convergence, residuals along the ring, the zero level and its degeneracy, prior
   → posterior shrinkage; prior-only and high-noise runs.
+- **Part D — a TRIS-only power law on the TOD route** (from step 2's `ring_tods.npz`): the SED at 30 of the 120 ring
+  samples (TRIS 600/820 fitted, Haslam through the TRIS beam drawn, not fitted; adapted from `06_sed_fit.ipynb`'s
+  first figure without ARCADE 2), and T_powerlaw(408) / T_Haslam against LST.
 
 ## Script tests (saved files)
 

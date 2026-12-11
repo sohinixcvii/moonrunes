@@ -283,8 +283,12 @@ pipeline:
   fit:
     seed: 12345                             # seed + ring sample index
   predict_408:
+    # The paper's Haslam scale-offset fits use all 120 ring samples: Cygnus A is NOT excluded.  Notebook 10's
+    # Figure 9 cell reads this switch.  Step 6 still also writes a Cygnus-excluded row to scale_offset_408.csv, as a
+    # labelled sensitivity check (tests_analysis Part F reads it); that row is not the baseline.
+    exclude_cygnus: false
     cygnus_ra_deg: 299.9
-    cygnus_half_width_deg: 25.0             # the scale-offset fit is also made without these samples
+    cygnus_half_width_deg: 25.0             # the window, used only for that check, when exclude_cygnus is true, and for shading
   sky_models:                               # the comparison sky models (steps 2, 6, 7)
     native_fwhm_deg: {GSM2008: 1.0, GSM2016: 0.8, LFSM: 5.1}
     carter: {scale: 1.029, offset_k: 0.91}  # Carter et al. 2025, on the CMB-removed 408 MHz map

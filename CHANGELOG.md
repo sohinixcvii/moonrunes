@@ -5,6 +5,14 @@ where it is set, and which products it affects. Code history that no longer affe
 
 ## Decisions in force
 
+### The sky-model corrections documented in one place (2026-12-08)
+
+`docs/CORRECTIONS.md` describes the Carter, Irfan and GINAN corrections: what is applied at 408 MHz (or 350 MHz for
+GINAN), how each is carried to the TRIS frequencies (step 2) and the RHINO band (step 7), the code lines and config
+keys, and the references. Documentation only: no code, setting or product changes. It records that GINAN is carried
+from 350 MHz with GSM2016's spectrum in step 2 but built at each frequency in step 7; the 2026-11-17 entry below is
+corrected to match.
+
 ### A TRIS-anchored curved sky model, and GSM2016 refitted to it along the ring (2026-11-25)
 
 With TRIS included in the model comparison (`paper_outputs/pipeline_tris_in/`, generated configs, steps 3–5 re-run;
@@ -72,7 +80,10 @@ At 408 MHz the correction is T_tot − 8.9 K (their eq. 6; −6.184 K on the CMB
 carried with their synchrotron model, T(p, ν) = T(p, ν₀)(ν/ν₀)^(β_s(p) + c_s(p) ln(ν/ν₀)), ν₀ = 45 MHz (their eqs. 1,
 2, 11), with their β_s and c_s maps (`external/`, licence not cleared). Set in `configs/run_pipeline.yaml`
 `pipeline.sky_models.irfan_*`; code `pipeline.irfan_scaling`. Affects step 2 (TRIS frequencies) and step 7.
-The Carter and GINAN corrections are carried with the base model's own per-pixel spectrum.
+The Carter correction is carried with the base model's own per-pixel spectrum. GINAN is built at 350 MHz and carried
+with GSM2016's per-pixel spectrum in step 2; in step 7 (60–80 MHz, inside its valid range) it is built directly at
+each frequency. *(Corrected 2026-12-08: this entry previously said GINAN was carried with the base model's spectrum
+in all steps; the code has not changed.)* Full description: `docs/CORRECTIONS.md`.
 
 ### The end-to-end pipeline (2026-11-16)
 

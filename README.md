@@ -13,6 +13,7 @@ GSM2016, LFSM and their Carter, Irfan and GINAN corrections), and carried to the
 | `QUICKSTART.md` | the handover: how to reproduce the paper, which cell makes which figure, table and number, data restrictions, open items |
 | `docs/PIPELINE.md` | every pipeline step and method in detail, with the reasoning and references |
 | `docs/DATA_SOURCES.md` | every dataset: source, units, frame, beam, uncertainties |
+| `docs/CORRECTIONS.md` | the Carter, Irfan and GINAN corrections: what is applied, how it is carried in frequency, references |
 | `docs/TRIS_MAP_PROVENANCE.md` | the TRIS map-maker (step 0): limTOD settings, conventions, checks |
 | `docs/PLOT_INDEX.md` | every plot the notebooks and scripts write |
 | `notebooks/tests_analysis/README.md` | the analysis notebooks, Parts A–L |

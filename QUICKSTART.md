@@ -59,7 +59,7 @@ observed beam weight is ≥ 0.5. "Step 5's data sets" = every map `sed.exclude_m
 | `fig6_tt_beta_vs_frequency` | `fig:beta-vs-freq` | 16 | as Figure 5 |
 | `fig7_modelcomp_fits_vs_tris` | `fig:modelcomp-tris` | 18 | its own maximum-likelihood fits (24 starts, in parallel) on step 5's data sets; priors from `configs/model_comp_config.yaml` |
 | `fig8_skymodel_models_vs_prediction_408` | `fig:models-vs-prediction-408` | 28 | our model at 408 MHz (step 5: maximum-likelihood A, posterior σ) against step 2's 408 MHz model TODs |
-| `fig9_skymodel_tris_anchor_gz` | `fig:tris-anchor` | 22–23 | Haslam = g·P + z (York), 103 samples (Cygnus A ± 25° out), step 5's data and errors; the β grid and reference points are read from `paper_outputs/nb08_paper_plots/fig15_part3_g_z_vs_beta.csv` and the TRIS-only fits checked against `fig15_part1_haslam_gain_offset.csv` (open item 6) |
+| `fig9_skymodel_tris_anchor_gz` | `fig:tris-anchor` | 22–23 | Haslam = g·P + z (York), sample set from `pipeline.predict_408.exclude_cygnus` (now `false`: all 120 samples; the paper figure is already the 120-sample version, pixel-identical to `paper_outputs/allsamples/fig9/`; **the stored output of cell 22 is still the 103-sample version, stale**; see `RERUN_LOG.md`), step 5's data and errors; the β grid and reference points are read from `paper_outputs/nb08_paper_plots/fig15_part3_g_z_vs_beta.csv`; the TRIS-only fits are checked against `fig15_part1_haslam_gain_offset.csv` only when Cygnus A ± 25° is excluded (those tables are 103-sample), otherwise the TRIS pair median β is recomputed (open item 6) |
 | `fig10_rhino_tods_rhino_beam` | `fig:rhino-rhino-beam` | 25 (function), 26 | step 7's `rhino_tods_rhino_beam.csv`: our model, Wiener-deconvolved with a GSM2016 prior, observed with the RHINO beam at the Jodrell Bank zenith |
 
 ## 4. Paper tables and quoted numbers
@@ -109,7 +109,7 @@ cell 2, line 15.
 | Constant | Where | Agree? |
 |---|---|---|
 | Cygnus A RA 299.9° | `run_pipeline.yaml` `pipeline.predict_408.cygnus_ra_deg`; A c2:15, B c2:52, C c3:56, D c2:24, F c2:18, G c2:20, H c2:34, I c3:48, L c1:20; PP c1:43 | yes |
-| Cygnus half-window | 25° in `pipeline.predict_408.cygnus_half_width_deg`, C c47:2, F c2:18, G c2:20, I c3:48, L c1:20, PP c22:13; **15°** as an alternative in C c47:3 and D c2:25 | two windows, by design |
+| Cygnus half-window | 25° in `pipeline.predict_408.cygnus_half_width_deg` (applied to the paper's fits only if `pipeline.predict_408.exclude_cygnus`, now `false`; PP c22 reads both), C c47:2, F c2:18, G c2:20, I c3:48, L c1:20; **15°** as an alternative in C c47:3 and D c2:25 | two windows, by design |
 | Carter 1.029, 0.91 K | `run_pipeline.yaml` `pipeline.sky_models.carter`; B c2:36 | yes |
 | Irfan monopole 8.9 K | `pipeline.sky_models.irfan_monopole_k`; B c2:33 | yes |
 | Irfan ν₀ = 45 MHz and the β_s / c_s files | `pipeline.sky_models.irfan_*`; Part J cell 11 | yes |
@@ -126,7 +126,10 @@ cell 2, line 15.
 
 The notebooks are committed with their outputs. Last runs: Parts B–G, I–L on 2026-11-17 or 2026-11-18; Part K2 on
 2026-11-18. Older: Part A (several cells have no stored output), Part H (its outputs are from the six-survey subset),
-and `diagnostics.ipynb` (Part A shows the TRIS maps of an nside 8 run; Part C runs on earlier grids). Each Part's first
+and `diagnostics.ipynb` (Part A shows the TRIS maps of an nside 8 run; Part C runs on earlier grids).
+**Since 2026-12-08, Parts H, I, L and K2 (cell 64 section) and `10_paper_plots` cell 22 use all 120 ring samples, but their
+stored outputs are still the 103-sample (Cygnus A ± 25° masked) runs: stale.** The all-sample runs are executed copies in
+`paper_outputs/allsamples/notebooks/` with outputs in `paper_outputs/allsamples/`; old vs new values are in `RERUN_LOG.md`. Each Part's first
 code cell records the start time and its last cell prints the run time.
 
 ## 8. Open items
@@ -180,7 +183,13 @@ code cell records the start time and its last cell prints the run time.
 17. A colour-vision check of the figures (protanopia, deuteranopia, tritanopia, greyscale) has been done with
     scripts outside the repo; there is no checker in the repo.
 18. Part A and Part H have not been rerun since the pipeline's 2026-11-18 step 2 run (their inputs did not change).
-19. The end-to-end tests need the TRIS archive, the FITS files and `pygdsm`; without them they skip, so CI on a bare
+19. **All-samples re-run awaiting confirmation** (`RERUN_LOG.md`): the new outputs in `paper_outputs/allsamples/` have not
+    been swapped in, and the paper text quoting Parts H, I, L, Figure 9 and the beam-variant test (main.tex ~309, ~453,
+    ~655–661) still has the 103-sample numbers.
+20. **Part H reads `inputs_audit/inputs_audit.md`, which was archived** (`../moonrunes_archive_2026-11-20/docs/inputs_audit/`);
+    the notebook stops at cell 12 until the path is fixed or the ẑ reference check is moved. The all-samples run
+    pointed its copy at the archived file.
+21. The end-to-end tests need the TRIS archive, the FITS files and `pygdsm`; without them they skip, so CI on a bare
     machine tests only the algebra.
 
 ## 9. Where outputs go

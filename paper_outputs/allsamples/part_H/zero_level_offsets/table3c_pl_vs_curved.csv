@@ -1,0 +1,4 @@
+pair,curved better (Δχ² > 2),tie (|Δχ²| ≤ 2),power law better (Δχ² < −2),median Δχ²,samples
+baseline (errors as now),106,14,0,4.034961132363604,120
+"zero levels removed, o = 0",120,0,0,1761.7188836752086,120
+offsets free: (1) vs (3),120,0,0,70.10212387110755,120

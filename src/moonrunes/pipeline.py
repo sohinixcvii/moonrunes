@@ -830,7 +830,9 @@ def predict(config: Config, freqs_mhz, n_units: int):
 # ---------------------------------------------------------------------------
 def york(x, y, sx, sy, inflate=True, n_iter=200, tol=1e-12):
     """y = a x + b with errors on both axes (York et al. 2004, Am. J. Phys. 72, 367; no x-y correlation);
-    sigma inflated by sqrt(chi2/dof) when > 1.  tests_analysis Parts E, G, H and I carry copies of this code."""
+    sigma inflated by sqrt(chi2/dof) when > 1.  tests_analysis Parts E, G, H and I carry copies of this code.
+    ``cov_ab`` = -x_adj_mean * sigma_a^2 (York et al. 2004), inflated like sigma_a and sigma_b; the same covariance
+    notebook 10's ``anc_york`` returns."""
     vx, vy = np.asarray(sx, float) ** 2, np.asarray(sy, float) ** 2
     a = np.polyfit(x, y, 1)[0]
     for _ in range(n_iter):
@@ -853,7 +855,7 @@ def york(x, y, sx, sy, inflate=True, n_iter=200, tol=1e-12):
     chi2 = float(np.sum(W * (y - a * x - b) ** 2))
     dof = x.size - 2
     f = np.sqrt(max(1.0, chi2 / dof)) if inflate else 1.0
-    return dict(a=a, sa=sa * f, b=b, sb=sb * f, chi2_dof=chi2 / dof)
+    return dict(a=a, sa=sa * f, b=b, sb=sb * f, chi2_dof=chi2 / dof, cov_ab=-xab * (sa * f) ** 2)
 
 
 def step_predict_408(ctx: Context) -> dict:

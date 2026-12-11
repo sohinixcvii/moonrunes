@@ -1,0 +1,8 @@
+configuration,median β (at 408 MHz),median C,median σ_C
+"(4) baseline: power law, errors as now",-2.486574626948723,,
+"reference: power law, zero levels removed, o = 0",-2.6226116217490647,,
+"(1) power law, offsets on all",-2.4467724849949546,,
+"(2) power law, offsets on TRIS only",-2.46292399828715,,
+"baseline curved power law, errors as now",-2.720523963738005,-0.1260775420801979,0.06222002671006199
+"reference: curved PL, zero levels removed, o = 0",-2.7641131509352634,-0.14021035313324243,0.0036421780550519364
+"(3) curved power law, offsets on all",-2.805979779304248,-0.156594454358372,0.003665982365281385
